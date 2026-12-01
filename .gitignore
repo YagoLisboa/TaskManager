@@ -22,3 +22,13 @@ nb-configuration.xml
 # Arquivos de sistema operacional (opcional, mas recomendado)
 .DS_Store
 Thumbs.db
+
+# Configurações locais do NetBeans
+nbactions.xml
+
+# Segurança: variáveis de ambiente e credenciais (para futuras fases)
+.env
+*.env
+*.key
+*.pem
+application-local.properties
