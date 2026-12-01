@@ -1,6 +1,8 @@
 package app;
 
 import controller.TaskManager;
+import exceptions.TarefaInvalidaException;
+import java.util.List;
 import java.util.Scanner;
 import model.Tarefa;
 import model.TarefaPrioritaria;
@@ -21,114 +23,100 @@ public class Main {
             System.out.print("Escolha uma opcao: ");
 
             if (!scanner.hasNextInt()) {
-                System.out.println("Por favor, digite um numero valido.");
+                System.out.println("Por favor, digite um número válido.");
                 scanner.next(); 
                 continue;
             }
 
             opcao = scanner.nextInt();
-            scanner.nextLine(); // Limpa o buffer
+            scanner.nextLine();
 
             switch (opcao) {
                 case 1:
-                    System.out.print("Digite o titulo da tarefa: ");
+                    System.out.print("Digite o título da tarefa: ");
                     String titulo = scanner.nextLine();
-                    System.out.print("Digite a descricao da tarefa: ");
+                    System.out.print("Digite a descrição da tarefa: ");
                     String descricao = scanner.nextLine();
                     
-                    // Submenu para escolher o tipo de tarefa (Polimorfismo na prática)
-                    System.out.println("Tipo de tarefa: [1] Comum | [2] Prioritaria");
+                    System.out.println("Tipo de tarefa: [1] Comum | [2] Prioritária");
                     System.out.print("Escolha o tipo: ");
                     int tipo = scanner.nextInt();
-                    scanner.nextLine(); // Limpa o buffer
+                    scanner.nextLine();
                     
+                    Tarefa novaTarefa;
                     if (tipo == 2) {
-                        System.out.print("Digite a prioridade (Alta/Media/Baixa): ");
+                        System.out.print("Digite a prioridade (Alta/Média/Baixa): ");
                         String prioridade = scanner.nextLine();
-                        
-                        // Instancia a subclasse
-                        TarefaPrioritaria novaPrioritaria = new TarefaPrioritaria(titulo, descricao, prioridade);
-                        manager.adicionarTarefa(novaPrioritaria);
+                        novaTarefa = new TarefaPrioritaria(titulo, descricao, prioridade);
                     } else {
-                        // Instancia a classe mãe padrão
-                        Tarefa novaComum = new Tarefa(titulo, descricao);
-                        manager.adicionarTarefa(novaComum);
+                        novaTarefa = new Tarefa(titulo, descricao);
                     }
+                    
+                    manager.adicionarTarefa(novaTarefa);
+                    System.out.println("Tarefa '" + novaTarefa.getTitulo() + "' adicionada com sucesso!");
                     break;
 
                 case 2:
-                    manager.listarTarefas();
+                    exibirTarefas(manager.getTarefas());
                     break;
 
-//                case 3:
-//                    manager.listarTarefas();
-//                    System.out.print("Digite o numero da tarefa que deseja concluir: ");
-//                    if (scanner.hasNextInt()) {
-//                        int idxConcluir = scanner.nextInt();
-//                        manager.concluirTarefa(idxConcluir);
-//                    } else {
-//                        System.out.println("Entrada invalida.");
-//                    }
-//                    scanner.nextLine(); 
-//                    break;
-//
-//                case 4:
-//                    manager.listarTarefas();
-//                    System.out.print("Digite o numero da tarefa que deseja remover: ");
-//                    if (scanner.hasNextInt()) {
-//                        int idxRemover = scanner.nextInt();
-//                        manager.removerTarefa(idxRemover);
-//                    } else {
-//                        System.out.println("Entrada invalida.");
-//                    }
-//                    scanner.nextLine(); 
-//                    break;
-                    
                 case 3:
-                    manager.listarTarefas();
-                    System.out.print("Digite o numero da tarefa que deseja concluir: ");
+                    exibirTarefas(manager.getTarefas());
+                    System.out.print("Digite o número da tarefa que deseja concluir: ");
                     if (scanner.hasNextInt()) {
                         int idxConcluir = scanner.nextInt();
-                        // O bloco try tenta executar o código que pode falhar
                         try {
-                            manager.concluirTarefa(idxConcluir);
-                        } catch (exceptions.TarefaInvalidaException e) {
-                            // O catch captura a nossa exceção customizada e exibe a mensagem amigável
-                            System.err.println("Erro de Operacao: " + e.getMessage());
+                            Tarefa concluida = manager.concluirTarefa(idxConcluir);
+                            System.out.println("Tarefa '" + concluida.getTitulo() + "' marcada como concluída!");
+                        } catch (TarefaInvalidaException e) {
+                            System.err.println("Erro de Operação: " + e.getMessage());
                         }
                     } else {
-                        System.out.println("Por favor, insira um numero inteiro.");
+                        System.out.println("Por favor, insira um número inteiro.");
                     }
                     scanner.nextLine(); 
                     break;
 
                 case 4:
-                    manager.listarTarefas();
-                    System.out.print("Digite o numero da tarefa que deseja remover: ");
+                    exibirTarefas(manager.getTarefas());
+                    System.out.print("Digite o número da tarefa que deseja remover: ");
                     if (scanner.hasNextInt()) {
                         int idxRemover = scanner.nextInt();
                         try {
-                            manager.removerTarefa(idxRemover);
-                        } catch (exceptions.TarefaInvalidaException e) {
-                            System.err.println("Erro de Operacao: " + e.getMessage());
+                            Tarefa removida = manager.removerTarefa(idxRemover);
+                            System.out.println("Tarefa '" + removida.getTitulo() + "' removida com sucesso!");
+                        } catch (TarefaInvalidaException e) {
+                            System.err.println("Erro de Operação: " + e.getMessage());
                         }
                     } else {
-                        System.out.println("Por favor, insira um numero inteiro.");
+                        System.out.println("Por favor, insira um número inteiro.");
                     }
                     scanner.nextLine(); 
                     break;
 
                 case 5:
-                    System.out.println("Saindo do sistema... Ate logo!");
+                    System.out.println("Saindo do sistema... Até logo!");
                     break;
 
                 default:
-                    System.out.println("Opcao invalida! Escolha uma opcao de 1 a 5.");
+                    System.out.println("Opção inválida! Escolha uma opção de 1 a 5.");
                     break;
             }
 
         } while (opcao != 5);
 
         scanner.close();
+    }
+
+    // Método auxiliar estático para centralizar a renderização da lista na apresentação
+    private static void exibirTarefas(List<Tarefa> tarefas) {
+        if (tarefas.isEmpty()) {
+            System.out.println("Nenhuma tarefa cadastrada até o momento.");
+            return;
+        }
+        System.out.println("\n--- LISTA DE TAREFAS ---");
+        for (int i = 0; i < tarefas.size(); i++) {
+            System.out.println((i + 1) + ". " + tarefas.get(i));
+        }
     }
 }
