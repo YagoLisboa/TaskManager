@@ -1,9 +1,13 @@
-# Compilados do Java
+# ==========================================
+# JAVA - Arquivos compilados
+# ==========================================
 *.class
 *.bluej
 *.pkg
 
-# Arquivos de log e empacotamento do Maven
+# ==========================================
+# MAVEN - Build e empacotamento
+# ==========================================
 target/
 *.war
 *.ear
@@ -11,24 +15,47 @@ target/
 *.nar
 *.policy
 
-# Arquivos específicos do NetBeans
-nbproject/ private/
-build/
-nbbuild/
-dist/
+# ==========================================
+# NETBEANS - Configurações locais
+# ==========================================
+nbproject/
+nbactions.xml
 nb-configuration.xml
 .nb-gradle/
 
-# Arquivos de sistema operacional (opcional, mas recomendado)
+# ==========================================
+# BUILD - Diretórios adicionais
+# ==========================================
+build/
+nbbuild/
+dist/
+
+# ==========================================
+# SISTEMA OPERACIONAL
+# ==========================================
 .DS_Store
 Thumbs.db
+desktop.ini
 
-# Configurações locais do NetBeans
-nbactions.xml
+# ==========================================
+# LOGS E ARQUIVOS TEMPORÁRIOS
+# ==========================================
+*.log
+*.tmp
+*.bak
 
-# Segurança: variáveis de ambiente e credenciais (para futuras fases)
+# ==========================================
+# SEGURANÇA - Credenciais e arquivos sensíveis
+# ==========================================
 .env
+.env.*
+!.env.example
 *.env
 *.key
 *.pem
 application-local.properties
+
+# ==========================================
+# DIRETÓRIOS PRIVADOS
+# ==========================================
+private/
