@@ -1,0 +1,57 @@
+# ==========================================
+# NORMALIZACAO AUTOMATICA DE ARQUIVOS TEXTO
+# ==========================================
+* text=auto
+
+# ==========================================
+# CODIGO-FONTE JAVA
+# ==========================================
+*.java text eol=lf
+
+# ==========================================
+# CONFIGURACOES E INTERFACES
+# ==========================================
+*.xml text eol=lf
+*.fxml text eol=lf
+*.css text eol=lf
+*.properties text eol=lf
+*.json text eol=lf
+*.yaml text eol=lf
+*.yml text eol=lf
+*.sql text eol=lf
+
+# ==========================================
+# DOCUMENTACAO
+# ==========================================
+*.md text eol=lf
+*.txt text eol=lf
+
+# ==========================================
+# CONFIGURACOES DO GIT
+# ==========================================
+.gitignore text eol=lf
+.gitattributes text eol=lf
+
+# ==========================================
+# SCRIPTS MULTIPLATAFORMA
+# ==========================================
+*.sh text eol=lf
+*.ps1 text eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+mvnw text eol=lf
+
+# ==========================================
+# ARQUIVOS BINARIOS
+# ==========================================
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.pdf binary
+*.jar binary
+*.zip binary
+*.db binary
+*.sqlite binary
+*.sqlite3 binary
