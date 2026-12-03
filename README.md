@@ -193,6 +193,19 @@ As tecnologias do módulo avançado não serão introduzidas
 prematuramente. Cada abstração deverá possuir uma
 justificativa técnica e uma responsabilidade concreta.
 
+### Registros de decisões arquiteturais
+
+As decisões arquiteturais relevantes do TaskManager
+são documentadas por meio de Architecture Decision
+Records (ADRs).
+
+Esses registros preservam o contexto, as alternativas,
+as justificativas e as consequências das decisões
+tomadas durante a evolução do projeto.
+
+Consulte o [índice de ADRs](docs/adr/README.md)
+para conhecer o histórico das decisões arquiteturais.
+
 ---
 
 ## 🧠 Conceitos aplicados
