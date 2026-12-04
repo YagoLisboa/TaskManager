@@ -14,6 +14,12 @@ public class TaskManager {
     }
 
     public void adicionarTarefa(Tarefa tarefa) {
+        if (tarefa == null) {
+            throw new IllegalArgumentException(
+                "A tarefa não pode ser nula."
+            );
+        }
+
         listaDeTarefas.add(tarefa);
     }
 

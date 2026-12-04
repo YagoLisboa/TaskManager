@@ -1,25 +1,30 @@
 package model;
 
 public class Tarefa {
-    // Atributos privados (Encapsulamento)
+
     private String titulo;
     private String descricao;
     private boolean concluida;
 
-    // Construtor para inicializar uma nova tarefa
     public Tarefa(String titulo, String descricao) {
-        this.titulo = titulo;
+        setTitulo(titulo);
         this.descricao = descricao;
-        this.concluida = false; // Toda tarefa nova começa como não concluída
+        this.concluida = false;
     }
 
-    // Getters e Setters
     public String getTitulo() {
         return titulo;
     }
 
     public void setTitulo(String titulo) {
-        this.titulo = titulo;
+
+        if (titulo == null || titulo.isBlank()) {
+            throw new IllegalArgumentException(
+                "O título da tarefa não pode ser nulo ou vazio."
+            );
+        }
+
+        this.titulo = titulo.trim();
     }
 
     public String getDescricao() {
@@ -38,7 +43,6 @@ public class Tarefa {
         this.concluida = concluida;
     }
 
-    // Método auxiliar para exibir a tarefa formatada
     @Override
     public String toString() {
         String status = concluida ? "[Concluída]" : "[Pendente]";

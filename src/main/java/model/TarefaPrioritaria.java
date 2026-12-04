@@ -1,28 +1,55 @@
 package model;
 
-// A palavra 'extends' indica que TarefaPrioritaria herda de Tarefa
-public class TarefaPrioritaria extends Tarefa {
-    private String prioridade; // Atributo exclusivo desta subclasse (ex: Alta, Média, Baixa)
+import java.util.Locale;
 
-    // O construtor precisa chamar o construtor da classe mãe usando 'super'
-    public TarefaPrioritaria(String titulo, String descricao, String prioridade) {
-        super(titulo, descricao); // Repassa o título e a descrição para a classe base
-        this.prioridade = prioridade;
+public class TarefaPrioritaria extends Tarefa {
+
+    private String prioridade;
+
+    public TarefaPrioritaria(
+            String titulo,
+            String descricao,
+            String prioridade) {
+
+        super(titulo, descricao);
+        setPrioridade(prioridade);
     }
 
-    // Getter e Setter exclusivo para a prioridade
     public String getPrioridade() {
         return prioridade;
     }
 
     public void setPrioridade(String prioridade) {
-        this.prioridade = prioridade;
+
+        if (prioridade == null || prioridade.isBlank()) {
+            throw new IllegalArgumentException(
+                    "A prioridade não pode ser nula ou vazia."
+            );
+        }
+
+        String prioridadeNormalizada =
+                prioridade.trim().toLowerCase(Locale.ROOT);
+
+        switch (prioridadeNormalizada) {
+            case "alta" ->
+                this.prioridade = "Alta";
+
+            case "media", "média" ->
+                this.prioridade = "Média";
+
+            case "baixa" ->
+                this.prioridade = "Baixa";
+
+            default ->
+                throw new IllegalArgumentException(
+                        "Prioridade inválida: " + prioridade
+                );
+        }
     }
 
-    // Polimorfismo: Sobrescrevemos o método toString para incluir a prioridade
     @Override
     public String toString() {
-        // super.toString() reaproveita a formatação de status, título e descrição da classe mãe
-        return super.toString() + " [Prioridade: " + prioridade + "]";
+        return super.toString()
+                + " [Prioridade: " + prioridade + "]";
     }
 }
