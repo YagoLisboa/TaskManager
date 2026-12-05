@@ -29,11 +29,7 @@ public class SqliteTarefaRepository {
             ) VALUES (?, ?, ?, ?)
             """;
 
-        String prioridade = null;
-
-        if (tarefa instanceof TarefaPrioritaria tarefaPrioritaria) {
-            prioridade = tarefaPrioritaria.getPrioridade();
-        }
+        String prioridade = extrairPrioridade(tarefa);
 
         try (PreparedStatement statement =
                 connection.prepareStatement(
@@ -105,5 +101,62 @@ public class SqliteTarefaRepository {
         }
 
         return tarefas;
+    }
+
+    public boolean atualizar(Tarefa tarefa) throws SQLException {
+
+        if (tarefa == null || tarefa.getId() == null) {
+            throw new IllegalArgumentException(
+                    "A tarefa deve possuir um identificador."
+            );
+        }
+
+        String sql = """
+            UPDATE tarefas
+            SET titulo = ?,
+                descricao = ?,
+                concluida = ?,
+                prioridade = ?
+            WHERE id = ?
+            """;
+
+        String prioridade = extrairPrioridade(tarefa);
+
+        try (PreparedStatement statement =
+                connection.prepareStatement(sql)) {
+
+            statement.setString(1, tarefa.getTitulo());
+            statement.setString(2, tarefa.getDescricao());
+            statement.setInt(3, tarefa.isConcluida() ? 1 : 0);
+            statement.setString(4, prioridade);
+            statement.setLong(5, tarefa.getId());
+
+            return statement.executeUpdate() > 0;
+        }
+    }
+
+    public boolean excluir(long id) throws SQLException {
+
+        String sql = """
+            DELETE FROM tarefas
+            WHERE id = ?
+            """;
+
+        try (PreparedStatement statement =
+                connection.prepareStatement(sql)) {
+
+            statement.setLong(1, id);
+
+            return statement.executeUpdate() > 0;
+        }
+    }
+
+    private String extrairPrioridade(Tarefa tarefa) {
+
+        if (tarefa instanceof TarefaPrioritaria tarefaPrioritaria) {
+            return tarefaPrioritaria.getPrioridade();
+        }
+
+        return null;
     }
 }

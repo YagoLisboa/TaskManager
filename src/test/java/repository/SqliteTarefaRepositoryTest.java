@@ -158,4 +158,137 @@ class SqliteTarefaRepositoryTest {
                 recuperada.getId()
         );
     }
+
+    @Test
+    void deveAtualizarTituloEDescricaoDaTarefa()
+            throws Exception {
+
+        Tarefa tarefa = new Tarefa(
+                "Titulo original",
+                "Descricao original"
+        );
+
+        repository.salvar(tarefa);
+
+        tarefa.setTitulo("Titulo atualizado");
+        tarefa.setDescricao("Descricao atualizada");
+
+        assertTrue(repository.atualizar(tarefa));
+
+        Tarefa recuperada = repository.listarTodos().get(0);
+
+        assertEquals(tarefa.getId(), recuperada.getId());
+        assertEquals("Titulo atualizado", recuperada.getTitulo());
+        assertEquals("Descricao atualizada", recuperada.getDescricao());
+        assertEquals(1, repository.listarTodos().size());
+    }
+
+    @Test
+    void deveAtualizarEstadoDeConclusao()
+            throws Exception {
+
+        Tarefa tarefa = new Tarefa("Estudar Java", null);
+
+        repository.salvar(tarefa);
+
+        tarefa.setConcluida(true);
+
+        assertTrue(repository.atualizar(tarefa));
+
+        Tarefa recuperada = repository.listarTodos().get(0);
+
+        assertTrue(recuperada.isConcluida());
+    }
+
+    @Test
+    void deveAtualizarPrioridadeDaTarefa()
+            throws Exception {
+
+        TarefaPrioritaria tarefa = new TarefaPrioritaria(
+                "Entregar projeto",
+                null,
+                "Baixa"
+        );
+
+        repository.salvar(tarefa);
+
+        tarefa.setPrioridade("Alta");
+
+        assertTrue(repository.atualizar(tarefa));
+
+        TarefaPrioritaria recuperada = assertInstanceOf(
+                TarefaPrioritaria.class,
+                repository.listarTodos().get(0)
+        );
+
+        assertEquals("Alta", recuperada.getPrioridade());
+    }
+
+    @Test
+    void deveRetornarFalseAoAtualizarTarefaInexistente()
+            throws Exception {
+
+        Tarefa tarefa = new Tarefa("Tarefa inexistente", null);
+
+        tarefa.setId(999L);
+
+        assertFalse(repository.atualizar(tarefa));
+        assertTrue(repository.listarTodos().isEmpty());
+    }
+
+    @Test
+    void deveRejeitarAtualizacaoDeTarefaSemId()
+            throws Exception {
+
+        Tarefa tarefa = new Tarefa("Tarefa nao persistida", null);
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> repository.atualizar(tarefa)
+        );
+    }
+
+    @Test
+    void deveExcluirSomenteATarefaSelecionada()
+            throws Exception {
+
+        Tarefa primeira = new Tarefa("Primeira tarefa", null);
+        Tarefa segunda = new Tarefa("Segunda tarefa", null);
+
+        repository.salvar(primeira);
+        repository.salvar(segunda);
+
+        assertTrue(repository.excluir(primeira.getId()));
+
+        List<Tarefa> tarefas = repository.listarTodos();
+
+        assertEquals(1, tarefas.size());
+        assertEquals(segunda.getId(), tarefas.get(0).getId());
+        assertEquals("Segunda tarefa", tarefas.get(0).getTitulo());
+    }
+
+    @Test
+    void deveRetornarFalseAoExcluirTarefaInexistente()
+            throws Exception {
+
+        Tarefa tarefa = new Tarefa("Tarefa existente", null);
+
+        repository.salvar(tarefa);
+
+        assertFalse(repository.excluir(999L));
+
+        List<Tarefa> tarefas = repository.listarTodos();
+
+        assertEquals(1, tarefas.size());
+        assertEquals(tarefa.getId(), tarefas.get(0).getId());
+    }
+
+    @Test
+    void deveRejeitarAtualizacaoDeTarefaNula() {
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> repository.atualizar(null)
+        );
+    }
 }
