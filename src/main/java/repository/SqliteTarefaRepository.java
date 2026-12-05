@@ -1,0 +1,109 @@
+package repository;
+
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
+import java.util.ArrayList;
+import java.util.List;
+import model.Tarefa;
+import model.TarefaPrioritaria;
+
+public class SqliteTarefaRepository {
+
+    private final Connection connection;
+
+    public SqliteTarefaRepository(Connection connection) {
+        this.connection = connection;
+    }
+
+    public void salvar(Tarefa tarefa) throws SQLException {
+
+        String sql = """
+            INSERT INTO tarefas (
+                titulo,
+                descricao,
+                concluida,
+                prioridade
+            ) VALUES (?, ?, ?, ?)
+            """;
+
+        String prioridade = null;
+
+        if (tarefa instanceof TarefaPrioritaria tarefaPrioritaria) {
+            prioridade = tarefaPrioritaria.getPrioridade();
+        }
+
+        try (PreparedStatement statement =
+                connection.prepareStatement(
+                        sql,
+                        Statement.RETURN_GENERATED_KEYS
+                )) {
+
+            statement.setString(1, tarefa.getTitulo());
+            statement.setString(2, tarefa.getDescricao());
+            statement.setInt(3, tarefa.isConcluida() ? 1 : 0);
+            statement.setString(4, prioridade);
+
+            statement.executeUpdate();
+
+            try (ResultSet chaves = statement.getGeneratedKeys()) {
+
+                if (chaves.next()) {
+                    tarefa.setId(chaves.getLong(1));
+                } else {
+                    throw new SQLException(
+                            "Nao foi possivel recuperar o ID da tarefa."
+                    );
+                }
+            }
+        }
+    }
+
+    public List<Tarefa> listarTodos() throws SQLException {
+
+        List<Tarefa> tarefas = new ArrayList<>();
+
+        String sql = """
+            SELECT id, titulo, descricao, concluida, prioridade
+            FROM tarefas
+            ORDER BY id
+            """;
+
+        try (PreparedStatement statement =
+                connection.prepareStatement(sql);
+             ResultSet resultado = statement.executeQuery()) {
+
+            while (resultado.next()) {
+
+                Long id = resultado.getLong("id");
+                String titulo = resultado.getString("titulo");
+                String descricao = resultado.getString("descricao");
+                boolean concluida =
+                        resultado.getInt("concluida") == 1;
+                String prioridade =
+                        resultado.getString("prioridade");
+
+                Tarefa tarefa;
+
+                if (prioridade != null) {
+                    tarefa = new TarefaPrioritaria(
+                            titulo,
+                            descricao,
+                            prioridade
+                    );
+                } else {
+                    tarefa = new Tarefa(titulo, descricao);
+                }
+
+                tarefa.setId(id);
+                tarefa.setConcluida(concluida);
+
+                tarefas.add(tarefa);
+            }
+        }
+
+        return tarefas;
+    }
+}

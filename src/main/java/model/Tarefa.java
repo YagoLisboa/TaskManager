@@ -5,6 +5,7 @@ public class Tarefa {
     private String titulo;
     private String descricao;
     private boolean concluida;
+    private Long id;
 
     public Tarefa(String titulo, String descricao) {
         setTitulo(titulo);
@@ -41,6 +42,13 @@ public class Tarefa {
 
     public void setConcluida(boolean concluida) {
         this.concluida = concluida;
+    }
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
     }
 
     @Override
