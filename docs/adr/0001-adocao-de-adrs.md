@@ -341,7 +341,7 @@ a justificativa da mudança.
 
 - [x] Alterações revisadas antes do commit.
 
-- [ ] Documentação versionada no Git.
+- [x] Documentação versionada no Git.
 
 
 
