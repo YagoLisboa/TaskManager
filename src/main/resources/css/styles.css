@@ -1,0 +1,150 @@
+/* ========================================
+   TASKMANAGER - IDENTIDADE VISUAL
+   ======================================== */
+
+.root {
+    -fx-font-family: "Segoe UI", sans-serif;
+    -fx-background-color: #f4f6f9;
+}
+
+.app-root {
+    -fx-background-color: #f4f6f9;
+}
+
+/* CABEÇALHO */
+
+.header {
+    -fx-background-color: #ffffff;
+    -fx-border-color: transparent transparent #e5e7eb transparent;
+    -fx-border-width: 0 0 1 0;
+}
+
+.app-title {
+    -fx-font-size: 27px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #172033;
+}
+
+.app-subtitle {
+    -fx-font-size: 13px;
+    -fx-text-fill: #718096;
+}
+
+/* SEÇÕES */
+
+.section-title {
+    -fx-font-size: 21px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #172033;
+}
+
+.section-subtitle {
+    -fx-font-size: 13px;
+    -fx-text-fill: #718096;
+}
+
+/* TABELA */
+
+.table-view {
+    -fx-background-color: #ffffff;
+    -fx-background-radius: 9px;
+    -fx-border-color: #e2e8f0;
+    -fx-border-radius: 9px;
+}
+
+.table-view .column-header-background {
+    -fx-background-color: #edf1f7;
+    -fx-background-radius: 9px 9px 0 0;
+}
+
+.table-view .column-header {
+    -fx-background-color: transparent;
+    -fx-size: 42px;
+    -fx-border-color: transparent transparent #e2e8f0 transparent;
+}
+
+.table-view .column-header .label {
+    -fx-font-weight: bold;
+    -fx-text-fill: #475569;
+}
+
+.table-row-cell {
+    -fx-cell-size: 43px;
+    -fx-background-color: #ffffff;
+    -fx-border-color: transparent transparent #f1f5f9 transparent;
+}
+
+.table-row-cell:selected {
+    -fx-background-color: #e5edff;
+}
+
+.table-row-cell:selected .text {
+    -fx-fill: #1e40af;
+}
+
+.table-view .placeholder .label {
+    -fx-text-fill: #94a3b8;
+    -fx-font-size: 14px;
+}
+
+/* BOTÃO PRINCIPAL */
+
+.button-primary {
+    -fx-background-color: #2563eb;
+    -fx-text-fill: #ffffff;
+    -fx-font-weight: bold;
+    -fx-font-size: 13px;
+    -fx-padding: 11px 19px;
+    -fx-background-radius: 7px;
+    -fx-cursor: hand;
+}
+
+.button-primary:hover {
+    -fx-background-color: #1d4ed8;
+}
+
+/* BOTÕES SECUNDÁRIOS */
+
+.button-secondary {
+    -fx-background-color: #ffffff;
+    -fx-text-fill: #334155;
+    -fx-border-color: #cbd5e1;
+    -fx-border-radius: 6px;
+    -fx-background-radius: 6px;
+    -fx-padding: 9px 17px;
+    -fx-cursor: hand;
+}
+
+.button-secondary:hover {
+    -fx-background-color: #f1f5f9;
+}
+
+/* BOTÃO DE EXCLUSÃO */
+
+.button-danger {
+    -fx-background-color: #ffffff;
+    -fx-text-fill: #dc2626;
+    -fx-border-color: #fecaca;
+    -fx-border-radius: 6px;
+    -fx-background-radius: 6px;
+    -fx-padding: 9px 17px;
+    -fx-cursor: hand;
+}
+
+.button-danger:hover {
+    -fx-background-color: #fef2f2;
+}
+
+/* ESTADO DESABILITADO */
+
+.button:disabled {
+    -fx-opacity: 0.45;
+}
+
+/* RODAPÉ */
+
+.footer-text {
+    -fx-font-size: 12px;
+    -fx-text-fill: #64748b;
+    -fx-font-weight: bold;
+}
