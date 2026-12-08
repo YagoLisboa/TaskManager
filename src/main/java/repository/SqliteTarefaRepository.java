@@ -7,6 +7,7 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import model.Tarefa;
 import model.TarefaPrioritaria;
 
@@ -15,10 +16,19 @@ public class SqliteTarefaRepository {
     private final Connection connection;
 
     public SqliteTarefaRepository(Connection connection) {
-        this.connection = connection;
+        this.connection = Objects.requireNonNull(
+                connection,
+                "A conexão não pode ser nula."
+        );
     }
 
     public void salvar(Tarefa tarefa) throws SQLException {
+
+        if (tarefa == null) {
+            throw new IllegalArgumentException(
+                    "A tarefa não pode ser nula."
+            );
+        }
 
         String sql = """
             INSERT INTO tarefas (

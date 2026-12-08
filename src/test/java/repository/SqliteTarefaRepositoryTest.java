@@ -291,4 +291,22 @@ class SqliteTarefaRepositoryTest {
                 () -> repository.atualizar(null)
         );
     }
+
+    @Test
+    void deveRejeitarConexaoNulaNoConstrutor() {
+
+        assertThrows(
+                NullPointerException.class,
+                () -> new SqliteTarefaRepository(null)
+        );
+    }
+
+    @Test
+    void deveRejeitarSalvamentoDeTarefaNula() {
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> repository.salvar(null)
+        );
+    }
 }
