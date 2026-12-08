@@ -9,6 +9,8 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.FutureTask;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.Predicate;
 import javafx.application.Platform;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
@@ -94,54 +96,12 @@ class TarefaControllerFXMLTest {
 
         executarNaThreadJavaFx(() -> {
 
-            URL recursoFXML = getClass().getResource(
-                    "/fxml/main-view.fxml"
-            );
-
-            assertNotNull(
-                    recursoFXML,
-                    "O arquivo FXML não foi encontrado."
-            );
-
-            FXMLLoader loader = new FXMLLoader(recursoFXML);
-
-            loader.setControllerFactory(tipo -> {
-
-                if (tipo == TarefaController.class) {
-                    return new TarefaController(repository);
-                }
-
-                throw new IllegalArgumentException(
-                        "Controller não reconhecido: "
-                        + tipo.getName()
-                );
-            });
-
-            Parent raiz = loader.load();
-
-            assertInstanceOf(BorderPane.class, raiz);
+            FXMLLoader loader = carregarInterface();
 
             assertInstanceOf(
                     TarefaController.class,
                     loader.getController()
             );
-
-            URL recursoCSS = getClass().getResource(
-                    "/css/styles.css"
-            );
-
-            assertNotNull(
-                    recursoCSS,
-                    "O arquivo CSS não foi encontrado."
-            );
-
-            Scene cena = new Scene(raiz);
-
-            cena.getStylesheets().add(
-                    recursoCSS.toExternalForm()
-            );
-
-            assertEquals(1, cena.getStylesheets().size());
 
             TableView<?> tabela = componente(
                     loader,
@@ -219,6 +179,181 @@ class TarefaControllerFXMLTest {
                     repository.listarTodos().get(0).isConcluida()
             );
         });
+    }
+
+    @Test
+    void deveManterTarefaQuandoUsuarioCancelaExclusao()
+            throws Exception {
+
+        Tarefa tarefa = new Tarefa(
+                "Tarefa para teste",
+                "Não deve ser excluída."
+        );
+
+        repository.salvar(tarefa);
+
+        executarNaThreadJavaFx(() -> {
+
+            FXMLLoader loader = carregarInterface(
+                    selecionada -> false
+            );
+
+            TableView<?> tabela = componente(
+                    loader,
+                    "tabelaTarefas",
+                    TableView.class
+            );
+
+            Button excluir = componente(
+                    loader,
+                    "btnExcluir",
+                    Button.class
+            );
+
+            Label contador = componente(
+                    loader,
+                    "lblTotalTarefas",
+                    Label.class
+            );
+
+            tabela.getSelectionModel().select(0);
+
+            assertFalse(excluir.isDisabled());
+
+            excluir.fire();
+
+            assertEquals(1, tabela.getItems().size());
+
+            assertEquals("1 tarefa", contador.getText());
+
+            assertEquals(1, repository.listarTodos().size());
+
+            assertEquals(
+                    tarefa.getId(),
+                    repository.listarTodos().get(0).getId()
+            );
+        });
+    }
+
+    @Test
+    void deveExcluirTarefaQuandoUsuarioConfirmaExclusao()
+            throws Exception {
+
+        Tarefa tarefa = new Tarefa(
+                "Tarefa para excluir",
+                "Deve ser removida do SQLite."
+        );
+
+        repository.salvar(tarefa);
+
+        AtomicReference<Tarefa> tarefaConfirmada =
+                new AtomicReference<>();
+
+        executarNaThreadJavaFx(() -> {
+
+            FXMLLoader loader = carregarInterface(
+                    selecionada -> {
+                        tarefaConfirmada.set(selecionada);
+                        return true;
+                    }
+            );
+
+            TableView<?> tabela = componente(
+                    loader,
+                    "tabelaTarefas",
+                    TableView.class
+            );
+
+            Button excluir = componente(
+                    loader,
+                    "btnExcluir",
+                    Button.class
+            );
+
+            Label contador = componente(
+                    loader,
+                    "lblTotalTarefas",
+                    Label.class
+            );
+
+            tabela.getSelectionModel().select(0);
+
+            assertFalse(excluir.isDisabled());
+
+            excluir.fire();
+
+            assertTrue(tabela.getItems().isEmpty());
+
+            assertEquals("0 tarefas", contador.getText());
+
+            assertTrue(repository.listarTodos().isEmpty());
+
+            assertNotNull(tarefaConfirmada.get());
+
+            assertEquals(
+                    tarefa.getId(),
+                    tarefaConfirmada.get().getId()
+            );
+        });
+    }
+
+    private FXMLLoader carregarInterface() throws Exception {
+
+        return carregarInterface(
+                new TarefaController(repository)
+        );
+    }
+
+    private FXMLLoader carregarInterface(
+            Predicate<Tarefa> confirmacao) throws Exception {
+
+        return carregarInterface(
+                new TarefaController(repository, confirmacao)
+        );
+    }
+
+    private FXMLLoader carregarInterface(
+            TarefaController controller) throws Exception {
+
+        URL recursoFXML = getClass().getResource(
+                "/fxml/main-view.fxml"
+        );
+
+        assertNotNull(recursoFXML);
+
+        FXMLLoader loader = new FXMLLoader(recursoFXML);
+
+        loader.setControllerFactory(tipo -> {
+
+            if (tipo == TarefaController.class) {
+                return controller;
+            }
+
+            throw new IllegalArgumentException(
+                    "Controller não reconhecido: "
+                    + tipo.getName()
+            );
+        });
+
+        Parent raiz = loader.load();
+
+        assertInstanceOf(BorderPane.class, raiz);
+
+        URL recursoCSS = getClass().getResource(
+                "/css/styles.css"
+        );
+
+        assertNotNull(recursoCSS);
+
+        Scene cena = new Scene(raiz);
+
+        cena.getStylesheets().add(
+                recursoCSS.toExternalForm()
+        );
+
+        assertEquals(1, cena.getStylesheets().size());
+
+        return loader;
     }
 
     private static <T> T componente(

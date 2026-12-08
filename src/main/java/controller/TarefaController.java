@@ -3,6 +3,7 @@ package controller;
 import java.sql.SQLException;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.function.Predicate;
 
 import javafx.beans.property.ReadOnlyObjectWrapper;
 import javafx.beans.property.ReadOnlyStringWrapper;
@@ -33,6 +34,7 @@ import repository.SqliteTarefaRepository;
 public class TarefaController {
 
     private final SqliteTarefaRepository repository;
+    private final Predicate<Tarefa> confirmacaoExclusao;
 
     private final ObservableList<Tarefa> tarefas =
             FXCollections.observableArrayList();
@@ -68,9 +70,21 @@ public class TarefaController {
     private Button btnExcluir;
 
     public TarefaController(SqliteTarefaRepository repository) {
+        this(repository, TarefaController::confirmarExclusaoComDialogo);
+    }
+
+    public TarefaController(
+            SqliteTarefaRepository repository,
+            Predicate<Tarefa> confirmacaoExclusao) {
+
         this.repository = Objects.requireNonNull(
                 repository,
                 "O repositório não pode ser nulo."
+        );
+
+        this.confirmacaoExclusao = Objects.requireNonNull(
+                confirmacaoExclusao,
+                "A confirmação de exclusão não pode ser nula."
         );
     }
 
@@ -253,21 +267,7 @@ public class TarefaController {
             return;
         }
 
-        Alert confirmacao = new Alert(Alert.AlertType.CONFIRMATION);
-
-        confirmacao.setTitle("Excluir tarefa");
-
-        confirmacao.setHeaderText(
-                "Deseja realmente excluir esta tarefa?"
-        );
-
-        confirmacao.setContentText(
-                selecionada.getTitulo()
-        );
-
-        Optional<ButtonType> resposta = confirmacao.showAndWait();
-
-        if (resposta.filter(ButtonType.OK::equals).isEmpty()) {
+        if (!confirmacaoExclusao.test(selecionada)) {
             return;
         }
 
@@ -506,5 +506,27 @@ public class TarefaController {
         alerta.setContentText(erro.getMessage());
 
         alerta.showAndWait();
+    }
+
+    private static boolean confirmarExclusaoComDialogo(
+            Tarefa tarefa) {
+
+        Alert confirmacao = new Alert(
+                Alert.AlertType.CONFIRMATION
+        );
+
+        confirmacao.setTitle("Excluir tarefa");
+
+        confirmacao.setHeaderText(
+                "Deseja realmente excluir esta tarefa?"
+        );
+
+        confirmacao.setContentText(
+                tarefa.getTitulo()
+        );
+
+        return confirmacao.showAndWait()
+                .filter(ButtonType.OK::equals)
+                .isPresent();
     }
 }
