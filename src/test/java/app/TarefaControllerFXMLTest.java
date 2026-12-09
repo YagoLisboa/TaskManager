@@ -339,7 +339,7 @@ class TarefaControllerFXMLTest {
             Platform.runLater(() -> {
 
                 try {
-                    preencherDialogoNovaTarefa(
+                    preencherDialogoTarefa(
                             "Estudar JavaFX",
                             "Testar cadastro pela interface."
                     );
@@ -434,7 +434,7 @@ class TarefaControllerFXMLTest {
 
                 try {
 
-                    preencherDialogoNovaTarefa(
+                    preencherDialogoTarefa(
                             "Revisar arquitetura",
                             "Estudar os padrões de projeto.",
                             "Alta"
@@ -937,7 +937,7 @@ class TarefaControllerFXMLTest {
 
                 try {
 
-                    preencherDialogoNovaTarefa(
+                    preencherDialogoTarefa(
                             "Titulo atualizado",
                             "Descricao atualizada"
                     );
@@ -986,6 +986,295 @@ class TarefaControllerFXMLTest {
 
             assertEquals(
                     "Descricao atualizada",
+                    persistida.getDescricao()
+            );
+
+            assertTrue(persistida.isConcluida());
+        });
+    }
+
+    @Test
+    void deveConverterTarefaComumEmPrioritariaPelaInterface()
+            throws Exception {
+
+        Tarefa tarefa = new Tarefa(
+                "Tarefa comum",
+                "Descrição original"
+        );
+
+        tarefa.setConcluida(true);
+
+        repository.salvar(tarefa);
+
+        Long idOriginal = tarefa.getId();
+
+        executarNaThreadJavaFx(() -> {
+
+            FXMLLoader loader = carregarInterface();
+
+            TableView<?> tabela = componente(
+                    loader,
+                    "tabelaTarefas",
+                    TableView.class
+            );
+
+            Button editar = componente(
+                    loader,
+                    "btnEditar",
+                    Button.class
+            );
+
+            Label contador = componente(
+                    loader,
+                    "lblTotalTarefas",
+                    Label.class
+            );
+
+            tabela.getSelectionModel().select(0);
+
+            Tarefa originalNaTabela =
+                    (Tarefa) tabela.getItems().get(0);
+
+            assertFalse(
+                    originalNaTabela instanceof TarefaPrioritaria,
+                    "A tarefa inicial deveria ser comum."
+            );
+
+            assertEquals(idOriginal, originalNaTabela.getId());
+
+            assertFalse(editar.isDisabled());
+
+            AtomicReference<Throwable> erroInteracao =
+                    new AtomicReference<>();
+
+            Platform.runLater(() -> {
+
+                try {
+
+                    preencherDialogoTarefa(
+                            "Revisar arquitetura",
+                            "Estudar os padrões de projeto.",
+                            "Alta"
+                    );
+
+                } catch (Throwable erro) {
+
+                    erroInteracao.set(erro);
+                    fecharDialogoAberto();
+                }
+            });
+
+            editar.fire();
+
+            if (erroInteracao.get() != null) {
+                throw new AssertionError(
+                        "Falha ao converter tarefa comum em prioritária.",
+                        erroInteracao.get()
+                );
+            }
+
+            assertEquals(1, tabela.getItems().size());
+
+            Tarefa editada = (Tarefa) tabela.getItems().get(0);
+
+            assertInstanceOf(
+                    TarefaPrioritaria.class,
+                    editada
+            );
+
+            TarefaPrioritaria prioritaria =
+                    (TarefaPrioritaria) editada;
+
+            assertEquals(
+                    "Revisar arquitetura",
+                    prioritaria.getTitulo()
+            );
+
+            assertEquals(
+                    "Estudar os padrões de projeto.",
+                    prioritaria.getDescricao()
+            );
+
+            assertEquals("Alta", prioritaria.getPrioridade());
+
+            assertEquals(idOriginal, prioritaria.getId());
+
+            assertTrue(prioritaria.isConcluida());
+
+            assertEquals("1 tarefa", contador.getText());
+
+            // Verifica a persistência no SQLite.
+
+            var tarefasPersistidas = repository.listarTodos();
+
+            assertEquals(1, tarefasPersistidas.size());
+
+            Tarefa persistida = tarefasPersistidas.get(0);
+
+            assertInstanceOf(
+                    TarefaPrioritaria.class,
+                    persistida
+            );
+
+            TarefaPrioritaria prioridadePersistida =
+                    (TarefaPrioritaria) persistida;
+
+            assertEquals(idOriginal, prioridadePersistida.getId());
+
+            assertEquals(
+                    "Revisar arquitetura",
+                    prioridadePersistida.getTitulo()
+            );
+
+            assertEquals(
+                    "Estudar os padrões de projeto.",
+                    prioridadePersistida.getDescricao()
+            );
+
+            assertEquals(
+                    "Alta",
+                    prioridadePersistida.getPrioridade()
+            );
+
+            assertTrue(prioridadePersistida.isConcluida());
+        });
+    }
+
+    @Test
+    void deveConverterTarefaPrioritariaEmComumPelaInterface()
+            throws Exception {
+
+        TarefaPrioritaria tarefa = new TarefaPrioritaria(
+                "Tarefa prioritária",
+                "Descrição original",
+                "Alta"
+        );
+
+        tarefa.setConcluida(true);
+
+        repository.salvar(tarefa);
+
+        Long idOriginal = tarefa.getId();
+
+        executarNaThreadJavaFx(() -> {
+
+            FXMLLoader loader = carregarInterface();
+
+            TableView<?> tabela = componente(
+                    loader,
+                    "tabelaTarefas",
+                    TableView.class
+            );
+
+            Button editar = componente(
+                    loader,
+                    "btnEditar",
+                    Button.class
+            );
+
+            Label contador = componente(
+                    loader,
+                    "lblTotalTarefas",
+                    Label.class
+            );
+
+            tabela.getSelectionModel().select(0);
+
+            Tarefa originalNaTabela =
+                    (Tarefa) tabela.getItems().get(0);
+
+            assertInstanceOf(
+                    TarefaPrioritaria.class,
+                    originalNaTabela,
+                    "A tarefa inicial deveria ser prioritária."
+            );
+
+            TarefaPrioritaria originalPrioritaria =
+                    (TarefaPrioritaria) originalNaTabela;
+
+            assertEquals("Alta", originalPrioritaria.getPrioridade());
+            assertEquals(idOriginal, originalPrioritaria.getId());
+
+            assertTrue(originalPrioritaria.isConcluida());
+
+            assertFalse(editar.isDisabled());
+
+            AtomicReference<Throwable> erroInteracao =
+                    new AtomicReference<>();
+
+            Platform.runLater(() -> {
+
+                try {
+
+                    preencherDialogoTarefa(
+                            "Revisar documentação",
+                            "Descrição atualizada",
+                            "Sem prioridade"
+                    );
+
+                } catch (Throwable erro) {
+
+                    erroInteracao.set(erro);
+                    fecharDialogoAberto();
+                }
+            });
+
+            editar.fire();
+
+            if (erroInteracao.get() != null) {
+                throw new AssertionError(
+                        "Falha ao converter tarefa prioritária em comum.",
+                        erroInteracao.get()
+                );
+            }
+
+            assertEquals(1, tabela.getItems().size());
+
+            Tarefa editada = (Tarefa) tabela.getItems().get(0);
+
+            assertFalse(
+                    editada instanceof TarefaPrioritaria,
+                    "A tarefa não deve continuar sendo prioritária."
+            );
+
+            assertEquals(
+                    "Revisar documentação",
+                    editada.getTitulo()
+            );
+
+            assertEquals(
+                    "Descrição atualizada",
+                    editada.getDescricao()
+            );
+
+            assertEquals(idOriginal, editada.getId());
+
+            assertTrue(editada.isConcluida());
+
+            assertEquals("1 tarefa", contador.getText());
+
+            // Verifica a persistência no SQLite.
+
+            var tarefasPersistidas = repository.listarTodos();
+
+            assertEquals(1, tarefasPersistidas.size());
+
+            Tarefa persistida = tarefasPersistidas.get(0);
+
+            assertFalse(
+                    persistida instanceof TarefaPrioritaria,
+                    "A prioridade deve ser removida também do banco."
+            );
+
+            assertEquals(idOriginal, persistida.getId());
+
+            assertEquals(
+                    "Revisar documentação",
+                    persistida.getTitulo()
+            );
+
+            assertEquals(
+                    "Descrição atualizada",
                     persistida.getDescricao()
             );
 
@@ -1143,18 +1432,18 @@ class TarefaControllerFXMLTest {
         return loader;
     }
 
-    private static void preencherDialogoNovaTarefa(
+    private static void preencherDialogoTarefa(
             String titulo,
             String descricao) {
 
-        preencherDialogoNovaTarefa(
+        preencherDialogoTarefa(
                 titulo,
                 descricao,
                 "Sem prioridade"
         );
     }
 
-    private static void preencherDialogoNovaTarefa(
+    private static void preencherDialogoTarefa(
             String titulo,
             String descricao,
             String prioridade) {
