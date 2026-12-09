@@ -577,6 +577,196 @@ class TarefaControllerFXMLTest {
     }
 
     @Test
+    void deveImpedirEdicaoQuandoTituloContemApenasEspacos()
+            throws Exception {
+
+        Tarefa tarefa = new Tarefa(
+                "Titulo original",
+                "Descricao original"
+        );
+
+        tarefa.setConcluida(true);
+
+        repository.salvar(tarefa);
+
+        Long idOriginal = tarefa.getId();
+
+        AtomicReference<Throwable> erroInteracao =
+                new AtomicReference<>();
+
+        AtomicReference<Boolean> alertaExibido =
+                new AtomicReference<>(false);
+
+        AtomicReference<Boolean> formularioPermaneceuAberto =
+                new AtomicReference<>(false);
+
+        AtomicReference<String> tituloPreservado =
+                new AtomicReference<>();
+
+        executarNaThreadJavaFx(() -> {
+
+            FXMLLoader loader = carregarInterface();
+
+            TableView<?> tabela = componente(
+                    loader,
+                    "tabelaTarefas",
+                    TableView.class
+            );
+
+            Button editar = componente(
+                    loader,
+                    "btnEditar",
+                    Button.class
+            );
+
+            Label contador = componente(
+                    loader,
+                    "lblTotalTarefas",
+                    Label.class
+            );
+
+            tabela.getSelectionModel().select(0);
+
+            assertFalse(editar.isDisabled());
+
+            Platform.runLater(() -> {
+
+                try {
+
+                    DialogPane formulario =
+                            localizarDialogoAberto("Editar tarefa");
+
+                    Window janelaFormulario =
+                            formulario.getScene().getWindow();
+
+                    TextField campoTitulo = (TextField)
+                            formulario.lookup(".text-field");
+
+                    assertNotNull(campoTitulo);
+
+                    campoTitulo.setText("   ");
+
+                    ButtonType botaoSalvar =
+                            formulario.getButtonTypes()
+                                    .stream()
+                                    .filter(tipo ->
+                                            tipo.getButtonData()
+                                            == ButtonBar.ButtonData.OK_DONE
+                                    )
+                                    .findFirst()
+                                    .orElseThrow();
+
+                    Button salvar = (Button)
+                            formulario.lookupButton(botaoSalvar);
+
+                    assertNotNull(salvar);
+
+                    Platform.runLater(() -> {
+
+                        if (!janelaFormulario.isShowing()) {
+                            return;
+                        }
+
+                        try {
+
+                            DialogPane alerta =
+                                    localizarDialogoAberto("Atenção");
+
+                            assertEquals(
+                                    "O título da tarefa é obrigatório.",
+                                    alerta.getContentText()
+                            );
+
+                            Button confirmar = (Button)
+                                    alerta.lookupButton(ButtonType.OK);
+
+                            assertNotNull(confirmar);
+
+                            alertaExibido.set(true);
+
+                            confirmar.fire();
+
+                        } catch (Throwable erro) {
+
+                            erroInteracao.set(erro);
+
+                            fecharDialogosAbertos();
+                        }
+                    });
+
+                    salvar.fire();
+
+                    formularioPermaneceuAberto.set(
+                            janelaFormulario.isShowing()
+                    );
+
+                    tituloPreservado.set(campoTitulo.getText());
+
+                    Button cancelar = (Button)
+                            formulario.lookupButton(ButtonType.CANCEL);
+
+                    assertNotNull(cancelar);
+
+                    cancelar.fire();
+
+                } catch (Throwable erro) {
+
+                    erroInteracao.set(erro);
+
+                    fecharDialogosAbertos();
+                }
+            });
+
+            editar.fire();
+
+            if (erroInteracao.get() != null) {
+                throw new AssertionError(
+                        "Falha ao testar edição com título inválido.",
+                        erroInteracao.get()
+                );
+            }
+
+            assertTrue(
+                    alertaExibido.get(),
+                    "O sistema deveria apresentar um aviso."
+            );
+
+            assertTrue(
+                    formularioPermaneceuAberto.get(),
+                    "O formulário deveria permanecer aberto."
+            );
+
+            assertEquals("   ", tituloPreservado.get());
+
+            assertEquals(1, tabela.getItems().size());
+
+            Tarefa exibida = (Tarefa) tabela.getItems().get(0);
+
+            assertEquals(idOriginal, exibida.getId());
+            assertEquals("Titulo original", exibida.getTitulo());
+            assertEquals("Descricao original", exibida.getDescricao());
+            assertTrue(exibida.isConcluida());
+
+            assertEquals("1 tarefa", contador.getText());
+
+            var tarefasPersistidas = repository.listarTodos();
+
+            assertEquals(
+                    1,
+                    tarefasPersistidas.size(),
+                    "A edição inválida não deve alterar a quantidade de registros."
+            );
+
+            Tarefa persistida = tarefasPersistidas.get(0);
+
+            assertEquals(idOriginal, persistida.getId());
+            assertEquals("Titulo original", persistida.getTitulo());
+            assertEquals("Descricao original", persistida.getDescricao());
+            assertTrue(persistida.isConcluida());
+        });
+    }
+
+    @Test
     void deveEditarTarefaPelaInterfacePreservandoIdentidadeEConclusao()
             throws Exception {
 
