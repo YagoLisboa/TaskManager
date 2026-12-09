@@ -1864,6 +1864,143 @@ class TarefaControllerFXMLTest {
         });
     }
 
+    @Test
+    void devePreservarTarefaQuandoFalhaAoAtualizarNoBanco()
+            throws Exception {
+
+        TarefaPrioritaria tarefa = new TarefaPrioritaria(
+                "Tarefa original",
+                "Descrição original",
+                "Alta"
+        );
+
+        tarefa.setConcluida(true);
+
+        repository.salvar(tarefa);
+
+        Long idOriginal = tarefa.getId();
+
+        // Simula uma falha real durante a atualização do SQLite.
+        try (java.sql.Statement statement = connection.createStatement()) {
+
+            statement.execute("""
+                CREATE TRIGGER impedir_atualizacao
+                BEFORE UPDATE ON tarefas
+                FOR EACH ROW
+                BEGIN
+                    SELECT RAISE(
+                        ABORT,
+                        'Falha simulada ao atualizar tarefa'
+                    );
+                END;
+                """);
+        }
+
+        executarNaThreadJavaFx(() -> {
+
+            FXMLLoader loader = carregarInterface();
+
+            TableView<?> tabela = componente(
+                    loader,
+                    "tabelaTarefas",
+                    TableView.class
+            );
+
+            Button editar = componente(
+                    loader,
+                    "btnEditar",
+                    Button.class
+            );
+
+            tabela.getSelectionModel().select(0);
+
+            assertFalse(editar.isDisabled());
+
+            AtomicReference<Throwable> erroInteracao =
+                    new AtomicReference<>();
+
+            Platform.runLater(() -> {
+
+                try {
+
+                    preencherDialogoTarefa(
+                            "Título modificado",
+                            "Descrição modificada",
+                            "Média"
+                    );
+
+                    // Fecha o alerta de erro após a falha no SQLite.
+                    Platform.runLater(() -> fecharDialogoAberto());
+
+                } catch (Throwable erro) {
+
+                    erroInteracao.set(erro);
+                    fecharDialogoAberto();
+                }
+            });
+
+            editar.fire();
+
+            if (erroInteracao.get() != null) {
+                throw new AssertionError(
+                        "Falha ao interagir com o formulário de edição.",
+                        erroInteracao.get()
+                );
+            }
+
+            // Verifica a interface.
+            assertEquals(1, tabela.getItems().size());
+
+            Tarefa exibida = (Tarefa) tabela.getItems().get(0);
+
+            assertInstanceOf(TarefaPrioritaria.class, exibida);
+
+            TarefaPrioritaria prioritaria =
+                    (TarefaPrioritaria) exibida;
+
+            assertEquals(idOriginal, prioritaria.getId());
+            assertEquals("Tarefa original", prioritaria.getTitulo());
+            assertEquals("Descrição original", prioritaria.getDescricao());
+            assertEquals("Alta", prioritaria.getPrioridade());
+            assertTrue(prioritaria.isConcluida());
+
+            // Verifica a preservação da seleção.
+
+            Tarefa selecionada = (Tarefa)
+                    tabela.getSelectionModel().getSelectedItem();
+
+            assertNotNull(selecionada);
+
+            assertEquals(
+                    idOriginal,
+                    selecionada.getId()
+            );
+
+            assertFalse(
+                    editar.isDisabled(),
+                    "O usuário deve poder tentar editar novamente."
+            );
+
+            // Verifica se o SQLite permaneceu inalterado.
+            var tarefasPersistidas = repository.listarTodos();
+
+            assertEquals(1, tarefasPersistidas.size());
+
+            Tarefa persistida = tarefasPersistidas.get(0);
+
+            assertInstanceOf(TarefaPrioritaria.class, persistida);
+
+            TarefaPrioritaria prioridadePersistida =
+                    (TarefaPrioritaria) persistida;
+
+            assertEquals(idOriginal, prioridadePersistida.getId());
+            assertEquals("Tarefa original", prioridadePersistida.getTitulo());
+            assertEquals("Descrição original", prioridadePersistida.getDescricao());
+            assertEquals("Alta", prioridadePersistida.getPrioridade());
+            assertTrue(prioridadePersistida.isConcluida());
+        });
+    }
+
     private FXMLLoader carregarInterface() throws Exception {
 
         return carregarInterface(
