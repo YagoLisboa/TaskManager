@@ -24,6 +24,7 @@ import javafx.scene.control.TableView;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.BorderPane;
+import javafx.stage.Stage;
 import javafx.stage.Window;
 import model.Tarefa;
 import org.junit.jupiter.api.AfterAll;
@@ -397,6 +398,185 @@ class TarefaControllerFXMLTest {
     }
 
     @Test
+    void deveImpedirCadastroQuandoTituloContemApenasEspacos()
+            throws Exception {
+
+        AtomicReference<Throwable> erroInteracao =
+                new AtomicReference<>();
+
+        AtomicReference<Boolean> alertaExibido =
+                new AtomicReference<>(false);
+
+        AtomicReference<Boolean> formularioPermaneceuAberto =
+                new AtomicReference<>(false);
+
+        AtomicReference<String> tituloPreservado =
+                new AtomicReference<>();
+
+        executarNaThreadJavaFx(() -> {
+
+            FXMLLoader loader = carregarInterface();
+
+            Button novaTarefa = componente(
+                    loader,
+                    "btnNovaTarefa",
+                    Button.class
+            );
+
+            TableView<?> tabela = componente(
+                    loader,
+                    "tabelaTarefas",
+                    TableView.class
+            );
+
+            Label contador = componente(
+                    loader,
+                    "lblTotalTarefas",
+                    Label.class
+            );
+
+            assertTrue(tabela.getItems().isEmpty());
+
+            Platform.runLater(() -> {
+
+                try {
+
+                    DialogPane formulario =
+                            localizarDialogoAberto("Nova tarefa");
+
+                    Window janelaFormulario =
+                            formulario.getScene().getWindow();
+
+                    TextField campoTitulo = (TextField)
+                            formulario.lookup(".text-field");
+
+                    TextArea campoDescricao = (TextArea)
+                            formulario.lookup(".text-area");
+
+                    assertNotNull(campoTitulo);
+                    assertNotNull(campoDescricao);
+
+                    campoTitulo.setText("   ");
+
+                    campoDescricao.setText("Descrição de teste.");
+
+                    ButtonType botaoSalvar =
+                            formulario.getButtonTypes()
+                                    .stream()
+                                    .filter(tipo ->
+                                            tipo.getButtonData()
+                                            == ButtonBar.ButtonData.OK_DONE
+                                    )
+                                    .findFirst()
+                                    .orElseThrow();
+
+                    Button salvar = (Button)
+                            formulario.lookupButton(botaoSalvar);
+
+                    assertNotNull(salvar);
+
+                    // Aguarda o alerta de validação aparecer.
+                    Platform.runLater(() -> {
+
+                        if (!janelaFormulario.isShowing()) {
+                            return;
+                        }
+
+                        try {
+
+                            DialogPane alerta =
+                                    localizarDialogoAberto("Atenção");
+
+                            assertEquals(
+                                    "O título da tarefa é obrigatório.",
+                                    alerta.getContentText()
+                            );
+
+                            Button confirmar = (Button)
+                                    alerta.lookupButton(ButtonType.OK);
+
+                            assertNotNull(confirmar);
+
+                            alertaExibido.set(true);
+
+                            confirmar.fire();
+
+                        } catch (Throwable erro) {
+
+                            erroInteracao.set(erro);
+
+                            fecharDialogosAbertos();
+                        }
+                    });
+
+                    // Tenta salvar com título inválido.
+                    salvar.fire();
+
+                    formularioPermaneceuAberto.set(
+                            janelaFormulario.isShowing()
+                    );
+
+                    tituloPreservado.set(campoTitulo.getText());
+
+                    // Fecha o formulário para finalizar o teste.
+                    Button cancelar = (Button)
+                            formulario.lookupButton(ButtonType.CANCEL);
+
+                    assertNotNull(cancelar);
+
+                    cancelar.fire();
+
+                } catch (Throwable erro) {
+
+                    erroInteracao.set(erro);
+
+                    fecharDialogosAbertos();
+                }
+            });
+
+            novaTarefa.fire();
+
+            if (erroInteracao.get() != null) {
+
+                throw new AssertionError(
+                        "Falha ao testar cadastro com título inválido.",
+                        erroInteracao.get()
+                );
+            }
+
+            // Verifica o comportamento esperado.
+
+            assertTrue(
+                    alertaExibido.get(),
+                    "O sistema deveria apresentar um aviso."
+            );
+
+            assertTrue(
+                    formularioPermaneceuAberto.get(),
+                    "O formulário deveria permanecer aberto."
+            );
+
+            assertEquals(
+                    "   ",
+                    tituloPreservado.get(),
+                    "O conteúdo digitado deveria ser preservado."
+            );
+
+            assertTrue(
+                    tabela.getItems().isEmpty(),
+                    "Nenhuma tarefa deveria aparecer na tabela."
+            );
+
+            assertEquals("0 tarefas", contador.getText());
+
+            assertTrue(
+                    repository.listarTodos().isEmpty(),
+                    "Nenhuma tarefa deveria ser gravada no SQLite."
+            );
+        });
+    }
+
+    @Test
     void deveEditarTarefaPelaInterfacePreservandoIdentidadeEConclusao()
             throws Exception {
 
@@ -707,6 +887,43 @@ class TarefaControllerFXMLTest {
         assertNotNull(cancelar);
 
         cancelar.fire();
+    }
+
+    private static DialogPane localizarDialogoAberto(
+            String titulo) {
+
+        return Window.getWindows()
+                .stream()
+                .filter(Stage.class::isInstance)
+                .map(Stage.class::cast)
+                .filter(janela ->
+                        titulo.equals(janela.getTitle())
+                )
+                .map(Stage::getScene)
+                .filter(cena -> cena != null)
+                .map(Scene::getRoot)
+                .filter(DialogPane.class::isInstance)
+                .map(DialogPane.class::cast)
+                .findFirst()
+                .orElseThrow(() ->
+                        new AssertionError(
+                                "Diálogo não encontrado: " + titulo
+                        )
+                );
+    }
+
+    private static void fecharDialogosAbertos() {
+
+        Window.getWindows()
+                .stream()
+                .filter(Window::isShowing)
+                .filter(janela -> janela.getScene() != null)
+                .filter(janela ->
+                        janela.getScene().getRoot()
+                        instanceof DialogPane
+                )
+                .toList()
+                .forEach(Window::hide);
     }
 
     private static DialogPane localizarDialogoAberto() {
