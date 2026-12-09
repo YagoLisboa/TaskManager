@@ -1399,6 +1399,118 @@ class TarefaControllerFXMLTest {
     }
 
     @Test
+    void deveCancelarAlteracaoDePrioridadeSemModificarTarefaNaInterfaceOuNoBanco()
+            throws Exception {
+
+        TarefaPrioritaria tarefa = new TarefaPrioritaria(
+                "Tarefa prioritária",
+                "Descrição original",
+                "Alta"
+        );
+
+        tarefa.setConcluida(true);
+
+        repository.salvar(tarefa);
+
+        Long idOriginal = tarefa.getId();
+
+        executarNaThreadJavaFx(() -> {
+
+            FXMLLoader loader = carregarInterface();
+
+            TableView<?> tabela = componente(
+                    loader,
+                    "tabelaTarefas",
+                    TableView.class
+            );
+
+            Button editar = componente(
+                    loader,
+                    "btnEditar",
+                    Button.class
+            );
+
+            tabela.getSelectionModel().select(0);
+
+            assertFalse(editar.isDisabled());
+
+            AtomicReference<Throwable> erroInteracao =
+                    new AtomicReference<>();
+
+            Platform.runLater(() -> {
+
+                try {
+
+                    alterarCamposEDescartarDialogo(
+                            "Título modificado",
+                            "Descrição modificada",
+                            "Alta",
+                            "Média"
+                    );
+
+                } catch (Throwable erro) {
+
+                    erroInteracao.set(erro);
+                    fecharDialogoAberto();
+                }
+            });
+
+            editar.fire();
+
+            if (erroInteracao.get() != null) {
+                throw new AssertionError(
+                        "Falha ao cancelar alteração de prioridade.",
+                        erroInteracao.get()
+                );
+            }
+
+            assertEquals(1, tabela.getItems().size());
+
+            Tarefa exibida = (Tarefa) tabela.getItems().get(0);
+
+            assertInstanceOf(
+                    TarefaPrioritaria.class,
+                    exibida
+            );
+
+            TarefaPrioritaria prioritaria =
+                    (TarefaPrioritaria) exibida;
+
+            assertEquals("Tarefa prioritária", prioritaria.getTitulo());
+            assertEquals("Descrição original", prioritaria.getDescricao());
+            assertEquals("Alta", prioritaria.getPrioridade());
+
+            assertEquals(idOriginal, prioritaria.getId());
+
+            assertTrue(prioritaria.isConcluida());
+
+            // Verifica se o banco permaneceu inalterado.
+
+            var tarefasPersistidas = repository.listarTodos();
+
+            assertEquals(1, tarefasPersistidas.size());
+
+            Tarefa persistida = tarefasPersistidas.get(0);
+
+            assertInstanceOf(
+                    TarefaPrioritaria.class,
+                    persistida
+            );
+
+            TarefaPrioritaria prioridadePersistida =
+                    (TarefaPrioritaria) persistida;
+
+            assertEquals("Tarefa prioritária", prioridadePersistida.getTitulo());
+            assertEquals("Descrição original", prioridadePersistida.getDescricao());
+            assertEquals("Alta", prioridadePersistida.getPrioridade());
+
+            assertEquals(idOriginal, prioridadePersistida.getId());
+
+            assertTrue(prioridadePersistida.isConcluida());
+        });
+    }
+
+    @Test
     void deveCancelarEdicaoSemAlterarTarefaNaInterfaceOuNoBanco()
             throws Exception {
 
@@ -1611,6 +1723,20 @@ class TarefaControllerFXMLTest {
             String titulo,
             String descricao) {
 
+        alterarCamposEDescartarDialogo(
+                titulo,
+                descricao,
+                null,
+                null
+        );
+    }
+
+    private static void alterarCamposEDescartarDialogo(
+            String titulo,
+            String descricao,
+            String prioridadeAtual,
+            String novaPrioridade) {
+
         DialogPane dialogo = localizarDialogoAberto();
 
         TextField campoTitulo = (TextField)
@@ -1624,6 +1750,34 @@ class TarefaControllerFXMLTest {
 
         campoTitulo.setText(titulo);
         campoDescricao.setText(descricao);
+
+        if (novaPrioridade != null) {
+
+            ComboBox<?> campoPrioridade = (ComboBox<?>)
+                    dialogo.lookup(".combo-box");
+
+            assertNotNull(campoPrioridade);
+
+            assertEquals(
+                    prioridadeAtual,
+                    campoPrioridade.getValue()
+            );
+
+            assertTrue(
+                    campoPrioridade.getItems().contains(novaPrioridade)
+            );
+
+            campoPrioridade.getSelectionModel().select(
+                    campoPrioridade.getItems().indexOf(novaPrioridade)
+            );
+
+            assertEquals(
+                    novaPrioridade,
+                    campoPrioridade.getValue(),
+                    "A prioridade deve ser alterada antes de cancelar."
+            );
+
+        }
 
         Button cancelar = (Button)
                 dialogo.lookupButton(ButtonType.CANCEL);
