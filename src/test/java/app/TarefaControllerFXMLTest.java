@@ -1782,6 +1782,88 @@ class TarefaControllerFXMLTest {
         });
     }
 
+    @Test
+    void devePreservarEstadoDaTarefaQuandoFalhaAoConcluirNoBanco()
+            throws Exception {
+
+        Tarefa tarefa = new Tarefa(
+                "Concluir atividade",
+                "Tarefa utilizada para testar falha no banco."
+        );
+
+        repository.salvar(tarefa);
+
+        Long idOriginal = tarefa.getId();
+
+        // Simula uma falha real durante a atualização do SQLite.
+        try (java.sql.Statement statement = connection.createStatement()) {
+
+            statement.execute("""
+                CREATE TRIGGER impedir_conclusao
+                BEFORE UPDATE OF concluida ON tarefas
+                FOR EACH ROW
+                WHEN NEW.concluida = 1
+                BEGIN
+                    SELECT RAISE(
+                        ABORT,
+                        'Falha simulada ao concluir tarefa'
+                    );
+                END;
+                """);
+        }
+
+        executarNaThreadJavaFx(() -> {
+
+            FXMLLoader loader = carregarInterface();
+
+            TableView<?> tabela = componente(
+                    loader,
+                    "tabelaTarefas",
+                    TableView.class
+            );
+
+            Button concluir = componente(
+                    loader,
+                    "btnConcluir",
+                    Button.class
+            );
+
+            tabela.getSelectionModel().select(0);
+
+            assertFalse(concluir.isDisabled());
+
+            // Fecha automaticamente o alerta de erro.
+            Platform.runLater(() -> fecharDialogoAberto());
+
+            concluir.fire();
+
+            assertEquals(1, tabela.getItems().size());
+
+            Tarefa exibida = (Tarefa) tabela.getItems().get(0);
+
+            Tarefa persistida = repository.listarTodos().get(0);
+
+            assertEquals(idOriginal, exibida.getId());
+
+            assertEquals(idOriginal, persistida.getId());
+
+            assertFalse(
+                    persistida.isConcluida(),
+                    "O banco não deveria registrar a conclusão."
+            );
+
+            assertFalse(
+                    exibida.isConcluida(),
+                    "A interface deve preservar o estado original após a falha."
+            );
+
+            assertFalse(
+                    concluir.isDisabled(),
+                    "O usuário deve poder tentar concluir novamente."
+            );
+        });
+    }
+
     private FXMLLoader carregarInterface() throws Exception {
 
         return carregarInterface(

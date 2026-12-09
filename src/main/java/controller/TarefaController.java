@@ -229,6 +229,8 @@ public class TarefaController {
             return;
         }
 
+        boolean estadoOriginal = selecionada.isConcluida();
+
         selecionada.setConcluida(true);
 
         try {
@@ -242,13 +244,19 @@ public class TarefaController {
             carregarTarefas();
 
         } catch (SQLException erro) {
+            // Restaura o estado original da tarefa.
+            selecionada.setConcluida(estadoOriginal);
+
+            // Atualiza a representação visual da tabela.
+            tabelaTarefas.refresh();
+
+            // Reavalia os estados dos botões.
+            atualizarEstadoBotoes();
 
             mostrarErro(
                     "Não foi possível concluir a tarefa.",
                     erro
             );
-
-            carregarTarefas();
         }
     }
 
