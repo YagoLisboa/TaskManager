@@ -396,6 +396,201 @@ class TarefaControllerFXMLTest {
         });
     }
 
+    @Test
+    void deveEditarTarefaPelaInterfacePreservandoIdentidadeEConclusao()
+            throws Exception {
+
+        Tarefa tarefa = new Tarefa(
+                "Titulo original",
+                "Descricao original"
+        );
+
+        tarefa.setConcluida(true);
+
+        repository.salvar(tarefa);
+
+        Long idOriginal = tarefa.getId();
+
+        executarNaThreadJavaFx(() -> {
+
+            FXMLLoader loader = carregarInterface();
+
+            TableView<?> tabela = componente(
+                    loader,
+                    "tabelaTarefas",
+                    TableView.class
+            );
+
+            Button editar = componente(
+                    loader,
+                    "btnEditar",
+                    Button.class
+            );
+
+            Label contador = componente(
+                    loader,
+                    "lblTotalTarefas",
+                    Label.class
+            );
+
+            tabela.getSelectionModel().select(0);
+
+            assertFalse(editar.isDisabled());
+
+            AtomicReference<Throwable> erroInteracao =
+                    new AtomicReference<>();
+
+            Platform.runLater(() -> {
+
+                try {
+
+                    preencherDialogoNovaTarefa(
+                            "Titulo atualizado",
+                            "Descricao atualizada"
+                    );
+
+                } catch (Throwable erro) {
+
+                    erroInteracao.set(erro);
+                    fecharDialogoAberto();
+                }
+            });
+
+            editar.fire();
+
+            if (erroInteracao.get() != null) {
+                throw new AssertionError(
+                        "Falha ao interagir com o formulário de edição.",
+                        erroInteracao.get()
+                );
+            }
+
+            assertEquals(1, tabela.getItems().size());
+
+            Tarefa editada = (Tarefa) tabela.getItems().get(0);
+
+            assertEquals("Titulo atualizado", editada.getTitulo());
+
+            assertEquals(
+                    "Descricao atualizada",
+                    editada.getDescricao()
+            );
+
+            assertEquals(idOriginal, editada.getId());
+
+            assertTrue(editada.isConcluida());
+
+            assertEquals("1 tarefa", contador.getText());
+
+            Tarefa persistida = repository.listarTodos().get(0);
+
+            assertEquals(idOriginal, persistida.getId());
+
+            assertEquals(
+                    "Titulo atualizado",
+                    persistida.getTitulo()
+            );
+
+            assertEquals(
+                    "Descricao atualizada",
+                    persistida.getDescricao()
+            );
+
+            assertTrue(persistida.isConcluida());
+        });
+    }
+
+    @Test
+    void deveCancelarEdicaoSemAlterarTarefaNaInterfaceOuNoBanco()
+            throws Exception {
+
+        Tarefa tarefa = new Tarefa(
+                "Titulo original",
+                "Descricao original"
+        );
+
+        tarefa.setConcluida(true);
+
+        repository.salvar(tarefa);
+
+        Long idOriginal = tarefa.getId();
+
+        executarNaThreadJavaFx(() -> {
+
+            FXMLLoader loader = carregarInterface();
+
+            TableView<?> tabela = componente(
+                    loader,
+                    "tabelaTarefas",
+                    TableView.class
+            );
+
+            Button editar = componente(
+                    loader,
+                    "btnEditar",
+                    Button.class
+            );
+
+            tabela.getSelectionModel().select(0);
+
+            AtomicReference<Throwable> erroInteracao =
+                    new AtomicReference<>();
+
+            Platform.runLater(() -> {
+
+                try {
+
+                    alterarCamposEDescartarDialogo(
+                            "Titulo modificado",
+                            "Descricao modificada"
+                    );
+
+                } catch (Throwable erro) {
+
+                    erroInteracao.set(erro);
+                    fecharDialogoAberto();
+                }
+            });
+
+            editar.fire();
+
+            if (erroInteracao.get() != null) {
+                throw new AssertionError(
+                        "Falha ao cancelar a edição.",
+                        erroInteracao.get()
+                );
+            }
+
+            assertEquals(1, tabela.getItems().size());
+
+            Tarefa exibida = (Tarefa) tabela.getItems().get(0);
+
+            assertEquals("Titulo original", exibida.getTitulo());
+
+            assertEquals(
+                    "Descricao original",
+                    exibida.getDescricao()
+            );
+
+            assertEquals(idOriginal, exibida.getId());
+
+            assertTrue(exibida.isConcluida());
+
+            Tarefa persistida = repository.listarTodos().get(0);
+
+            assertEquals("Titulo original", persistida.getTitulo());
+
+            assertEquals(
+                    "Descricao original",
+                    persistida.getDescricao()
+            );
+
+            assertEquals(idOriginal, persistida.getId());
+
+            assertTrue(persistida.isConcluida());
+        });
+    }
+
     private FXMLLoader carregarInterface() throws Exception {
 
         return carregarInterface(
@@ -486,6 +681,32 @@ class TarefaControllerFXMLTest {
                 dialogo.lookupButton(botaoSalvar);
 
         salvar.fire();
+    }
+
+    private static void alterarCamposEDescartarDialogo(
+            String titulo,
+            String descricao) {
+
+        DialogPane dialogo = localizarDialogoAberto();
+
+        TextField campoTitulo = (TextField)
+                dialogo.lookup(".text-field");
+
+        TextArea campoDescricao = (TextArea)
+                dialogo.lookup(".text-area");
+
+        assertNotNull(campoTitulo);
+        assertNotNull(campoDescricao);
+
+        campoTitulo.setText(titulo);
+        campoDescricao.setText(descricao);
+
+        Button cancelar = (Button)
+                dialogo.lookupButton(ButtonType.CANCEL);
+
+        assertNotNull(cancelar);
+
+        cancelar.fire();
     }
 
     private static DialogPane localizarDialogoAberto() {
