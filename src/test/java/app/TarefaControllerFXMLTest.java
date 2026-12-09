@@ -18,6 +18,7 @@ import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ButtonType;
+import javafx.scene.control.ComboBox;
 import javafx.scene.control.DialogPane;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableView;
@@ -27,6 +28,7 @@ import javafx.scene.layout.BorderPane;
 import javafx.stage.Stage;
 import javafx.stage.Window;
 import model.Tarefa;
+import model.TarefaPrioritaria;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
@@ -394,6 +396,127 @@ class TarefaControllerFXMLTest {
             );
 
             assertFalse(persistida.isConcluida());
+        });
+    }
+
+    @Test
+    void deveCadastrarTarefaPrioritariaPelaInterfaceEPersistirPrioridade()
+            throws Exception {
+
+        executarNaThreadJavaFx(() -> {
+
+            FXMLLoader loader = carregarInterface();
+
+            Button novaTarefa = componente(
+                    loader,
+                    "btnNovaTarefa",
+                    Button.class
+            );
+
+            TableView<?> tabela = componente(
+                    loader,
+                    "tabelaTarefas",
+                    TableView.class
+            );
+
+            Label contador = componente(
+                    loader,
+                    "lblTotalTarefas",
+                    Label.class
+            );
+
+            assertTrue(tabela.getItems().isEmpty());
+
+            AtomicReference<Throwable> erroInteracao =
+                    new AtomicReference<>();
+
+            Platform.runLater(() -> {
+
+                try {
+
+                    preencherDialogoNovaTarefa(
+                            "Revisar arquitetura",
+                            "Estudar os padrões de projeto.",
+                            "Alta"
+                    );
+
+                } catch (Throwable erro) {
+
+                    erroInteracao.set(erro);
+                    fecharDialogoAberto();
+                }
+            });
+
+            novaTarefa.fire();
+
+            if (erroInteracao.get() != null) {
+                throw new AssertionError(
+                        "Falha ao cadastrar tarefa prioritária.",
+                        erroInteracao.get()
+                );
+            }
+
+            assertEquals(1, tabela.getItems().size());
+
+            Tarefa cadastrada =
+                    (Tarefa) tabela.getItems().get(0);
+
+            assertInstanceOf(
+                    TarefaPrioritaria.class,
+                    cadastrada
+            );
+
+            TarefaPrioritaria prioritaria =
+                    (TarefaPrioritaria) cadastrada;
+
+            assertEquals(
+                    "Revisar arquitetura",
+                    prioritaria.getTitulo()
+            );
+
+            assertEquals(
+                    "Estudar os padrões de projeto.",
+                    prioritaria.getDescricao()
+            );
+
+            assertEquals("Alta", prioritaria.getPrioridade());
+
+            assertNotNull(prioritaria.getId());
+
+            assertFalse(prioritaria.isConcluida());
+
+            assertEquals("1 tarefa", contador.getText());
+
+            // Verifica a persistência no SQLite.
+
+            var tarefasPersistidas = repository.listarTodos();
+
+            assertEquals(1, tarefasPersistidas.size());
+
+            Tarefa persistida = tarefasPersistidas.get(0);
+
+            assertInstanceOf(
+                    TarefaPrioritaria.class,
+                    persistida
+            );
+
+            TarefaPrioritaria prioritariaPersistida =
+                    (TarefaPrioritaria) persistida;
+
+            assertEquals(
+                    prioritaria.getId(),
+                    prioritariaPersistida.getId()
+            );
+
+            assertEquals(
+                    "Alta",
+                    prioritariaPersistida.getPrioridade()
+            );
+
+            assertEquals(
+                    "Revisar arquitetura",
+                    prioritariaPersistida.getTitulo()
+            );
         });
     }
 
@@ -1024,6 +1147,18 @@ class TarefaControllerFXMLTest {
             String titulo,
             String descricao) {
 
+        preencherDialogoNovaTarefa(
+                titulo,
+                descricao,
+                "Sem prioridade"
+        );
+    }
+
+    private static void preencherDialogoNovaTarefa(
+            String titulo,
+            String descricao,
+            String prioridade) {
+
         DialogPane dialogo = localizarDialogoAberto();
 
         TextField campoTitulo = (TextField)
@@ -1032,11 +1167,25 @@ class TarefaControllerFXMLTest {
         TextArea campoDescricao = (TextArea)
                 dialogo.lookup(".text-area");
 
+        ComboBox<?> campoPrioridade = (ComboBox<?>)
+                dialogo.lookup(".combo-box");
+
         assertNotNull(campoTitulo);
         assertNotNull(campoDescricao);
+        assertNotNull(campoPrioridade);
 
         campoTitulo.setText(titulo);
         campoDescricao.setText(descricao);
+
+        assertTrue(
+                campoPrioridade.getItems().contains(prioridade),
+                "A prioridade informada deve existir no formulário."
+        );
+
+        int indice = campoPrioridade.getItems()
+                .indexOf(prioridade);
+
+        campoPrioridade.getSelectionModel().select(indice);
 
         ButtonType botaoSalvar = dialogo.getButtonTypes()
                 .stream()
