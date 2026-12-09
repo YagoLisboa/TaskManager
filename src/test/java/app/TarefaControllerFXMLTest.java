@@ -307,6 +307,85 @@ class TarefaControllerFXMLTest {
     }
 
     @Test
+    void deveExcluirTarefaPrioritariaQuandoUsuarioConfirmaExclusao()
+            throws Exception {
+
+        TarefaPrioritaria tarefa = new TarefaPrioritaria(
+                "Tarefa prioritária",
+                "Deve ser removida do SQLite.",
+                "Alta"
+        );
+
+        repository.salvar(tarefa);
+
+        AtomicReference<Tarefa> tarefaConfirmada =
+                new AtomicReference<>();
+
+        executarNaThreadJavaFx(() -> {
+
+            FXMLLoader loader = carregarInterface(
+                    selecionada -> {
+                        tarefaConfirmada.set(selecionada);
+                        return true;
+                    }
+            );
+
+            TableView<?> tabela = componente(
+                    loader,
+                    "tabelaTarefas",
+                    TableView.class
+            );
+
+            Button excluir = componente(
+                    loader,
+                    "btnExcluir",
+                    Button.class
+            );
+
+            Label contador = componente(
+                    loader,
+                    "lblTotalTarefas",
+                    Label.class
+            );
+
+            tabela.getSelectionModel().select(0);
+
+            assertFalse(excluir.isDisabled());
+
+            excluir.fire();
+
+            // Verifica a remoção da interface.
+
+            assertTrue(tabela.getItems().isEmpty());
+
+            assertEquals("0 tarefas", contador.getText());
+
+            // Verifica a remoção do SQLite.
+
+            assertTrue(repository.listarTodos().isEmpty());
+
+            // Verifica a tarefa recebida na confirmação.
+
+            assertNotNull(tarefaConfirmada.get());
+
+            assertInstanceOf(
+                    TarefaPrioritaria.class,
+                    tarefaConfirmada.get()
+            );
+
+            assertEquals(
+                    tarefa.getId(),
+                    tarefaConfirmada.get().getId()
+            );
+
+            TarefaPrioritaria confirmada =
+                    (TarefaPrioritaria) tarefaConfirmada.get();
+
+            assertEquals("Alta", confirmada.getPrioridade());
+        });
+    }
+
+    @Test
     void deveCadastrarNovaTarefaPelaInterface() throws Exception {
 
         executarNaThreadJavaFx(() -> {
