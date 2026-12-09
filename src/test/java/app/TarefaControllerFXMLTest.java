@@ -191,6 +191,108 @@ class TarefaControllerFXMLTest {
     }
 
     @Test
+    void deveConcluirTarefaPrioritariaPelaInterfacePreservandoPrioridade()
+            throws Exception {
+
+        TarefaPrioritaria tarefa = new TarefaPrioritaria(
+                "Estudar arquitetura",
+                "Revisar os padrões de projeto.",
+                "Alta"
+        );
+
+        repository.salvar(tarefa);
+
+        Long idOriginal = tarefa.getId();
+
+        executarNaThreadJavaFx(() -> {
+
+            FXMLLoader loader = carregarInterface();
+
+            TableView<?> tabela = componente(
+                    loader,
+                    "tabelaTarefas",
+                    TableView.class
+            );
+
+            Button concluir = componente(
+                    loader,
+                    "btnConcluir",
+                    Button.class
+            );
+
+            tabela.getSelectionModel().select(0);
+
+            assertFalse(concluir.isDisabled());
+
+            concluir.fire();
+
+            // Verifica a atualização na interface.
+
+            assertEquals(1, tabela.getItems().size());
+
+            Tarefa exibida = (Tarefa) tabela.getItems().get(0);
+
+            assertInstanceOf(
+                    TarefaPrioritaria.class,
+                    exibida
+            );
+
+            TarefaPrioritaria prioritaria =
+                    (TarefaPrioritaria) exibida;
+
+            assertTrue(prioritaria.isConcluida());
+
+            assertEquals("Alta", prioritaria.getPrioridade());
+
+            assertEquals(
+                    "Estudar arquitetura",
+                    prioritaria.getTitulo()
+            );
+
+            assertEquals(
+                    "Revisar os padrões de projeto.",
+                    prioritaria.getDescricao()
+            );
+
+            assertEquals(idOriginal, prioritaria.getId());
+
+            assertTrue(concluir.isDisabled());
+
+            // Verifica a persistência no SQLite.
+
+            var tarefasPersistidas = repository.listarTodos();
+
+            assertEquals(1, tarefasPersistidas.size());
+
+            Tarefa persistida = tarefasPersistidas.get(0);
+
+            assertInstanceOf(
+                    TarefaPrioritaria.class,
+                    persistida
+            );
+
+            TarefaPrioritaria prioridadePersistida =
+                    (TarefaPrioritaria) persistida;
+
+            assertTrue(prioridadePersistida.isConcluida());
+
+            assertEquals("Alta", prioridadePersistida.getPrioridade());
+
+            assertEquals(
+                    "Estudar arquitetura",
+                    prioridadePersistida.getTitulo()
+            );
+
+            assertEquals(
+                    "Revisar os padrões de projeto.",
+                    prioridadePersistida.getDescricao()
+            );
+
+            assertEquals(idOriginal, prioridadePersistida.getId());
+        });
+    }
+
+    @Test
     void deveManterTarefaQuandoUsuarioCancelaExclusao()
             throws Exception {
 
