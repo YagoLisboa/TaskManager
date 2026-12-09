@@ -488,6 +488,120 @@ class TarefaControllerFXMLTest {
     }
 
     @Test
+    void devePreservarTarefaQuandoFalhaAoExcluirNoBanco()
+            throws Exception {
+
+        Tarefa tarefa = new Tarefa(
+                "Tarefa original",
+                "Deve permanecer no banco após falha na exclusão."
+        );
+
+        tarefa.setConcluida(true);
+
+        repository.salvar(tarefa);
+
+        Long idOriginal = tarefa.getId();
+
+        // Simula uma falha real durante a exclusão no SQLite.
+        try (java.sql.Statement statement = connection.createStatement()) {
+
+            statement.execute("""
+                CREATE TRIGGER impedir_exclusao
+                BEFORE DELETE ON tarefas
+                FOR EACH ROW
+                BEGIN
+                    SELECT RAISE(
+                        ABORT,
+                        'Falha simulada ao excluir tarefa'
+                    );
+                END;
+                """);
+        }
+
+        executarNaThreadJavaFx(() -> {
+
+            FXMLLoader loader = carregarInterface(
+                    selecionada -> true
+            );
+
+            TableView<?> tabela = componente(
+                    loader,
+                    "tabelaTarefas",
+                    TableView.class
+            );
+
+            Button excluir = componente(
+                    loader,
+                    "btnExcluir",
+                    Button.class
+            );
+
+            Label contador = componente(
+                    loader,
+                    "lblTotalTarefas",
+                    Label.class
+            );
+
+            tabela.getSelectionModel().select(0);
+
+            assertFalse(excluir.isDisabled());
+
+            // Fecha automaticamente o alerta de erro.
+            Platform.runLater(() -> fecharDialogoAberto());
+
+            excluir.fire();
+
+            // Verifica se a tarefa continua na interface.
+            assertEquals(1, tabela.getItems().size());
+
+            Tarefa exibida = (Tarefa) tabela.getItems().get(0);
+
+            assertEquals(idOriginal, exibida.getId());
+            assertEquals("Tarefa original", exibida.getTitulo());
+
+            assertEquals(
+                    "Deve permanecer no banco após falha na exclusão.",
+                    exibida.getDescricao()
+            );
+
+            assertTrue(exibida.isConcluida());
+
+            // Verifica se o contador permanece correto.
+            assertEquals("1 tarefa", contador.getText());
+
+            // Verifica se a seleção foi preservada.
+            Tarefa selecionada = (Tarefa)
+                    tabela.getSelectionModel().getSelectedItem();
+
+            assertNotNull(selecionada);
+            assertEquals(idOriginal, selecionada.getId());
+
+            // Verifica se o usuário pode tentar excluir novamente.
+            assertFalse(
+                    excluir.isDisabled(),
+                    "O usuário deve poder tentar excluir novamente."
+            );
+
+            // Verifica se o registro continua no SQLite.
+            var tarefasPersistidas = repository.listarTodos();
+
+            assertEquals(1, tarefasPersistidas.size());
+
+            Tarefa persistida = tarefasPersistidas.get(0);
+
+            assertEquals(idOriginal, persistida.getId());
+            assertEquals("Tarefa original", persistida.getTitulo());
+
+            assertEquals(
+                    "Deve permanecer no banco após falha na exclusão.",
+                    persistida.getDescricao()
+            );
+
+            assertTrue(persistida.isConcluida());
+        });
+    }
+
+    @Test
     void deveCadastrarNovaTarefaPelaInterface() throws Exception {
 
         executarNaThreadJavaFx(() -> {
