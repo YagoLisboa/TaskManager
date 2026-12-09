@@ -16,9 +16,15 @@ import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
+import javafx.scene.control.ButtonBar;
+import javafx.scene.control.ButtonType;
+import javafx.scene.control.DialogPane;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableView;
+import javafx.scene.control.TextArea;
+import javafx.scene.control.TextField;
 import javafx.scene.layout.BorderPane;
+import javafx.stage.Window;
 import model.Tarefa;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.AfterEach;
@@ -297,6 +303,99 @@ class TarefaControllerFXMLTest {
         });
     }
 
+    @Test
+    void deveCadastrarNovaTarefaPelaInterface() throws Exception {
+
+        executarNaThreadJavaFx(() -> {
+
+            FXMLLoader loader = carregarInterface();
+
+            Button novaTarefa = componente(
+                    loader,
+                    "btnNovaTarefa",
+                    Button.class
+            );
+
+            TableView<?> tabela = componente(
+                    loader,
+                    "tabelaTarefas",
+                    TableView.class
+            );
+
+            Label contador = componente(
+                    loader,
+                    "lblTotalTarefas",
+                    Label.class
+            );
+
+            assertTrue(tabela.getItems().isEmpty());
+
+            AtomicReference<Throwable> erroInteracao =
+                    new AtomicReference<>();
+
+            Platform.runLater(() -> {
+
+                try {
+                    preencherDialogoNovaTarefa(
+                            "Estudar JavaFX",
+                            "Testar cadastro pela interface."
+                    );
+
+                } catch (Throwable erro) {
+
+                    erroInteracao.set(erro);
+                    fecharDialogoAberto();
+                }
+            });
+
+            novaTarefa.fire();
+
+            if (erroInteracao.get() != null) {
+                throw new AssertionError(
+                        "Falha ao interagir com o formulário.",
+                        erroInteracao.get()
+                );
+            }
+
+            assertEquals(1, tabela.getItems().size());
+
+            Tarefa cadastrada =
+                    (Tarefa) tabela.getItems().get(0);
+
+            assertEquals("Estudar JavaFX", cadastrada.getTitulo());
+
+            assertEquals(
+                    "Testar cadastro pela interface.",
+                    cadastrada.getDescricao()
+            );
+
+            assertNotNull(cadastrada.getId());
+
+            assertFalse(cadastrada.isConcluida());
+
+            assertEquals("1 tarefa", contador.getText());
+
+            Tarefa persistida = repository.listarTodos().get(0);
+
+            assertEquals(
+                    cadastrada.getId(),
+                    persistida.getId()
+            );
+
+            assertEquals(
+                    "Estudar JavaFX",
+                    persistida.getTitulo()
+            );
+
+            assertEquals(
+                    "Testar cadastro pela interface.",
+                    persistida.getDescricao()
+            );
+
+            assertFalse(persistida.isConcluida());
+        });
+    }
+
     private FXMLLoader carregarInterface() throws Exception {
 
         return carregarInterface(
@@ -354,6 +453,71 @@ class TarefaControllerFXMLTest {
         assertEquals(1, cena.getStylesheets().size());
 
         return loader;
+    }
+
+    private static void preencherDialogoNovaTarefa(
+            String titulo,
+            String descricao) {
+
+        DialogPane dialogo = localizarDialogoAberto();
+
+        TextField campoTitulo = (TextField)
+                dialogo.lookup(".text-field");
+
+        TextArea campoDescricao = (TextArea)
+                dialogo.lookup(".text-area");
+
+        assertNotNull(campoTitulo);
+        assertNotNull(campoDescricao);
+
+        campoTitulo.setText(titulo);
+        campoDescricao.setText(descricao);
+
+        ButtonType botaoSalvar = dialogo.getButtonTypes()
+                .stream()
+                .filter(tipo ->
+                        tipo.getButtonData()
+                        == ButtonBar.ButtonData.OK_DONE
+                )
+                .findFirst()
+                .orElseThrow();
+
+        Button salvar = (Button)
+                dialogo.lookupButton(botaoSalvar);
+
+        salvar.fire();
+    }
+
+    private static DialogPane localizarDialogoAberto() {
+
+        return Window.getWindows()
+                .stream()
+                .filter(Window::isShowing)
+                .map(Window::getScene)
+                .filter(cena -> cena != null)
+                .map(Scene::getRoot)
+                .filter(DialogPane.class::isInstance)
+                .map(DialogPane.class::cast)
+                .findFirst()
+                .orElseThrow(() ->
+                        new AssertionError(
+                                "Nenhum diálogo foi encontrado."
+                        )
+                );
+    }
+
+    private static void fecharDialogoAberto() {
+
+        Window.getWindows()
+                .stream()
+                .filter(Window::isShowing)
+                .filter(janela -> janela.getScene() != null)
+                .filter(janela ->
+                        janela.getScene().getRoot()
+                        instanceof DialogPane
+                )
+                .findFirst()
+                .ifPresent(janela -> janela.hide());
     }
 
     private static <T> T componente(
