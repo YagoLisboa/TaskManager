@@ -191,6 +191,116 @@ class TarefaControllerFXMLTest {
     }
 
     @Test
+    void deveManterInterfaceOperacionalQuandoFalhaAoCarregarTarefasNaInicializacao()
+            throws Exception {
+
+        // Simula uma falha de conexão com o SQLite.
+        connection.close();
+
+        assertTrue(connection.isClosed());
+
+        executarNaThreadJavaFx(() -> {
+
+            // Fecha automaticamente o alerta de erro.
+            AtomicReference<DialogPane> alertaCapturado =
+                    new AtomicReference<>();
+
+            Platform.runLater(() -> {
+
+                Window.getWindows()
+                        .stream()
+                        .filter(Window::isShowing)
+                        .filter(janela -> janela.getScene() != null)
+                        .filter(janela ->
+                                janela.getScene().getRoot() instanceof DialogPane
+                        )
+                        .findFirst()
+                        .ifPresent(janela ->
+                                alertaCapturado.set(
+                                        (DialogPane) janela.getScene().getRoot()
+                                )
+                        );
+
+                fecharDialogoAberto();
+            });
+
+            // A inicialização tentará carregar as tarefas.
+            FXMLLoader loader = carregarInterface();
+
+            assertNotNull(
+                    alertaCapturado.get(),
+                    "A falha no carregamento deve apresentar um alerta."
+            );
+
+            assertEquals(
+                    "Não foi possível carregar as tarefas.",
+                    alertaCapturado.get().getHeaderText()
+            );
+
+            assertInstanceOf(
+                    TarefaController.class,
+                    loader.getController()
+            );
+
+            TableView<?> tabela = componente(
+                    loader,
+                    "tabelaTarefas",
+                    TableView.class
+            );
+
+            Label contador = componente(
+                    loader,
+                    "lblTotalTarefas",
+                    Label.class
+            );
+
+            Button novaTarefa = componente(
+                    loader,
+                    "btnNovaTarefa",
+                    Button.class
+            );
+
+            Button concluir = componente(
+                    loader,
+                    "btnConcluir",
+                    Button.class
+            );
+
+            Button editar = componente(
+                    loader,
+                    "btnEditar",
+                    Button.class
+            );
+
+            Button excluir = componente(
+                    loader,
+                    "btnExcluir",
+                    Button.class
+            );
+
+            // Verifica se a interface foi inicializada.
+            assertNotNull(tabela);
+            assertNotNull(contador);
+
+            // Verifica se o estado inicial foi preservado.
+            assertTrue(tabela.getItems().isEmpty());
+
+            assertEquals(
+                    "0 tarefas",
+                    contador.getText()
+            );
+
+            // Ações gerais continuam disponíveis.
+            assertFalse(novaTarefa.isDisabled());
+
+            // Ações dependentes de seleção permanecem desabilitadas.
+            assertTrue(concluir.isDisabled());
+            assertTrue(editar.isDisabled());
+            assertTrue(excluir.isDisabled());
+        });
+    }
+
+    @Test
     void deveConcluirTarefaPrioritariaPelaInterfacePreservandoPrioridade()
             throws Exception {
 
