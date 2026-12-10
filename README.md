@@ -1,47 +1,40 @@
 # 🚀 TaskManager
 
-![JDK](https://img.shields.io/badge/JDK-25%20LTS-orange)
-![Java Release](https://img.shields.io/badge/Java%20Release-23-blue)
+![JDK](https://img.shields.io/badge/JDK-25-orange)
+![Java Release](https://img.shields.io/badge/Java%20Release-25-blue)
 ![Maven](https://img.shields.io/badge/Build-Maven-C71A36)
+![JavaFX](https://img.shields.io/badge/JavaFX-25.0.5.1-blue)
+![SQLite](https://img.shields.io/badge/Database-SQLite-003B57)
+![Tests](https://img.shields.io/badge/Tests-75%20passing-brightgreen)
 ![Architecture](https://img.shields.io/badge/Architecture-Layered-blue)
-![Status](https://img.shields.io/badge/Status-In%20Development-yellow)
 ![Conventional Commits](https://img.shields.io/badge/Conventional%20Commits-1.0.0-yellow)
+
 
 ## 📖 Sobre o projeto
 
-O **TaskManager** é uma aplicação de gerenciamento de
-tarefas desenvolvida em Java, concebida como projeto
-prático do curso FullStack Java e aprimorada
-progressivamente como projeto de portfólio profissional.
+Este repositório consolida a entrega técnica da Residência Tecnológica TIC Hub 20 - Trilha Desenvolvimento Java do Capacita iRede.
 
-O projeto tem como objetivo consolidar conhecimentos
-de desenvolvimento de software, aplicando conceitos
-de programação orientada a objetos, arquitetura em
-camadas, persistência de dados, testes automatizados
-e boas práticas de engenharia de software.
+O TaskManager é uma aplicação de gerenciamento de tarefas desenvolvida em Java, concebida como projeto prático do curso FullStack Java e aprimorada progressivamente como projeto de portfólio profissional.
 
-A versão inicial disponibiliza uma interface interativa
-via terminal e gerenciamento de tarefas em memória.
+O projeto tem como objetivo consolidar conhecimentos de desenvolvimento de software, aplicando conceitos de programação orientada a objetos, arquitetura em camadas, persistência de dados, interfaces gráficas, testes automatizados e boas práticas de engenharia de software.
 
-A versão intermediária encontra-se em desenvolvimento,
-com evolução planejada para interface gráfica,
-persistência relacional e automação de qualidade.
+A versão intermediária evolui a aplicação original, que utilizava interação via terminal e armazenamento em memória, para uma aplicação desktop com interface gráfica JavaFX e persistência relacional utilizando SQLite e JDBC.
 
-A evolução do TaskManager considera também os requisitos
-do módulo Java Avançado do programa Capacita iRede,
-com carga horária de 80 horas.
+A evolução do TaskManager considera também os requisitos do módulo Java Avançado do programa Capacita iRede, com carga horária de 80 horas.
 
-As decisões arquiteturais da versão intermediária
-buscam estabelecer fundamentos para a futura evolução
-da aplicação com Spring Boot, JPA, Hibernate, APIs REST,
-segurança e documentação de serviços.
+As decisões arquiteturais buscam estabelecer fundamentos para futuras evoluções com Spring Boot, JPA, Hibernate, APIs REST, segurança e documentação de serviços.
 
-Essa evolução será conduzida incrementalmente,
-preservando a separação de responsabilidades,
-a testabilidade e a independência das regras de negócio
-em relação às tecnologias de apresentação e persistência.
+Essa evolução será conduzida incrementalmente, preservando a separação de responsabilidades, a testabilidade e a independência das regras de negócio em relação às tecnologias de apresentação e persistência.
 
----
+## 📖 Sobre o programa
+
+O Capacita IREDE é um programa de Capacitação e Residência Tecnológica financiado e promovido pelo Ministério da Ciência, Tecnologia e Inovação (MCTI).
+
+O Programa é uma iniciativa criada para impulsionar sua carreira na área de tecnologia e abrir portas no mercado digital, que não para de crescer.
+
+A execução fica por conta do IREDE, uma instituição de pesquisa e inovação referência em transformação digital e capacitação profissional no Nordeste.
+
+A Coordenação PPI fica por conta da Softex - Associação para Promoção da Excelência do Software Brasileiro.
 
 ## 🎯 Objetivos
 
@@ -50,197 +43,165 @@ em relação às tecnologias de apresentação e persistência.
 - Promover separação de responsabilidades.
 - Desenvolver interfaces gráficas com JavaFX.
 - Implementar persistência relacional com JDBC e SQLite.
-- Desenvolver testes automatizados.
-- Aplicar práticas de versionamento e integração contínua.
-- Introduzir observabilidade e avaliação de desempenho.
+- Desenvolver testes unitários e de integração.
+- Aplicar práticas de versionamento e controle de qualidade.
 - Construir uma aplicação sustentável e evolutiva.
 
----
-
 ## ✅ Funcionalidades implementadas
+
+### Gerenciamento de tarefas
 
 - Cadastro de tarefas comuns.
 - Cadastro de tarefas prioritárias.
 - Listagem de tarefas.
+- Identificação individual das tarefas.
+- Edição de título e descrição.
+- Alteração de prioridade.
+- Conversão entre tarefas comuns e prioritárias.
 - Conclusão de tarefas.
-- Remoção de tarefas.
-- Gerenciamento de tarefas em memória.
-- Menu interativo via terminal.
-- Tratamento de exceções personalizadas.
-- Separação entre apresentação e lógica de gerenciamento.
+- Exclusão com confirmação.
+- Validação de título obrigatório.
+- Preservação do estado de conclusão durante a edição.
 
----
+### Interface gráfica
+
+- Interface desktop desenvolvida com JavaFX.
+- Estrutura visual declarada em FXML.
+- Estilização com CSS.
+- Formulários para cadastro e edição.
+- Tabela de tarefas com identificação, título, descrição, prioridade e status.
+- Atualização do contador de tarefas.
+- Controle de disponibilidade dos botões conforme a seleção.
+- Mensagens de aviso e tratamento visual de erros.
+
+### Persistência
+
+- Banco de dados SQLite.
+- Conexão utilizando JDBC.
+- Inicialização e preparação do banco de dados.
+- Operações de persistência por meio de repositório.
+- Persistência dos dados após encerramento e reinicialização da aplicação.
 
 ## 🛠️ Stack tecnológica
 
-### Ambiente atual
-
-| Tecnologia | Versão / aplicação |
-|------------|--------------------|
-| Java | JDK 25 LTS |
-| Compilação Java | Release 23, em transição para 25 |
-| Apache Maven | 3.10.2 no ambiente de desenvolvimento |
-| Apache NetBeans | 32 |
+| Tecnologia | Aplicação |
+|---|---|
+| Java JDK 25 | Linguagem e plataforma |
+| JavaFX 25.0.5.1 | Interface gráfica |
+| FXML | Declaração de interfaces |
+| CSS | Estilização |
+| SQLite 3.54.1.0 | Banco de dados |
+| JDBC | Acesso ao banco de dados |
+| JUnit 5.14.3 | Testes automatizados |
+| Apache Maven | Gerenciamento de dependências e build |
 | Git | Controle de versão |
 | GitHub | Hospedagem do repositório |
+| Apache NetBeans 32 | Ambiente de desenvolvimento |
+| Scene Builder | Construção visual das interfaces |
 
-### Tecnologias planejadas para o módulo intermediário
+### Configuração de build
 
-| Tecnologia | Finalidade |
-|------------|------------|
-| JavaFX | Interface gráfica |
-| FXML | Declaração de interfaces |
-| CSS | Estilização da interface |
-| Scene Builder | Desenvolvimento visual |
-| SQLite | Banco de dados relacional |
-| JDBC | Acesso ao banco de dados |
-| DAO | Abstração da persistência |
-| JUnit | Testes automatizados |
-| GitHub Actions | Integração contínua |
-| Gitleaks | Detecção de segredos |
-| Logging | Observabilidade da aplicação |
-
-### Tecnologias previstas para o módulo avançado
-
-| Tecnologia | Finalidade |
-|------------|------------|
-| Spring Boot | Desenvolvimento de aplicações backend |
-| JPA | Especificação de persistência de entidades |
-| Hibernate | Implementação de ORM |
-| JPQL | Consultas orientadas a entidades |
-| Criteria API | Construção programática de consultas |
-| REST | Comunicação entre aplicações |
-| DTO | Transferência de dados entre camadas e clientes |
-| Spring Security | Autenticação e autorização |
-| JWT | Tokens para autenticação em APIs |
-| Swagger/OpenAPI | Documentação de contratos REST |
-| PostgreSQL (candidato) | Persistência relacional em ambiente servidor |
-
-A seleção definitiva das dependências, versões e
-tecnologias de infraestrutura ocorrerá durante
-a implementação do módulo avançado.
-
----
+- Maven Compiler Plugin: 3.16.0.
+- Maven Surefire Plugin: 3.6.1.
+- JavaFX Maven Plugin: 0.0.8.
+- Java Release: 25.
+- Codificação dos arquivos: UTF-8.
 
 ## 📐 Arquitetura
 
-O projeto utiliza uma organização em camadas,
-com separação de responsabilidades entre a
-apresentação, o gerenciamento das tarefas e
-as entidades do domínio.
+O projeto utiliza uma organização em camadas, separando responsabilidades entre inicialização, apresentação, gerenciamento das tarefas, domínio e persistência.
 
-### Estrutura atual
+### Estrutura do projeto
 
 ```text
 TaskManager/
+├── docs/
+│   └── adr/
+│       ├── README.md
+│       ├── template.md
+│       └── 0001-adocao-de-adrs.md
+├── src/
+│   ├── main/
+│   │   ├── java/
+│   │   │   ├── app/
+│   │   │   │   ├── Main.java
+│   │   │   │   └── MainApplication.java
+│   │   │   ├── controller/
+│   │   │   │   ├── GerenciadorTarefas.java
+│   │   │   │   ├── TarefaController.java
+│   │   │   │   └── TaskManager.java
+│   │   │   ├── database/
+│   │   │   │   ├── DatabaseConnection.java
+│   │   │   │   └── DatabaseInitializer.java
+│   │   │   ├── exceptions/
+│   │   │   │   └── TarefaInvalidaException.java
+│   │   │   ├── model/
+│   │   │   │   ├── Tarefa.java
+│   │   │   │   └── TarefaPrioritaria.java
+│   │   │   └── repository/
+│   │   │       └── SqliteTarefaRepository.java
+│   │   └── resources/
+│   │       ├── css/
+│   │       │   └── styles.css
+│   │       └── fxml/
+│   │           └── main-view.fxml
+│   └── test/
+│       └── java/
+│           ├── app/
+│           │   └── TarefaControllerFXMLTest.java
+│           ├── controller/
+│           │   ├── GerenciadorTarefasTest.java
+│           │   └── TaskManagerTest.java
+│           ├── database/
+│           │   ├── DatabaseConnectionTest.java
+│           │   └── DatabaseInitializerTest.java
+│           ├── model/
+│           │   ├── TarefaTest.java
+│           │   └── TarefaPrioritariaTest.java
+│           └── repository/
+│               └── SqliteTarefaRepositoryTest.java
 ├── .gitattributes
 ├── .gitignore
-├── README.md
 ├── pom.xml
-└── src/
-    └── main/
-        └── java/
-            ├── app/
-            │   └── Main.java
-            ├── controller/
-            │   └── TaskManager.java
-            ├── exceptions/
-            │   └── TarefaInvalidaException.java
-            └── model/
-                ├── Tarefa.java
-                └── TarefaPrioritaria.java
+└── README.md
 ```
 
 ### Responsabilidades dos pacotes
 
 | Pacote | Responsabilidade |
-|--------|------------------|
-| `app` | Inicialização e interação com o usuário |
-| `controller` | Gerenciamento das operações sobre tarefas |
-| `model` | Representação das entidades do domínio |
-| `exceptions` | Definição de exceções personalizadas |
+|---|---|
+| `app` | Inicialização da aplicação |
+| `controller` | Controle da interface e gerenciamento das operações |
+| `model` | Entidades e regras do domínio |
+| `database` | Conexão e inicialização do banco de dados |
+| `repository` | Operações de persistência |
+| `exceptions` | Exceções personalizadas |
 
-A estrutura original será preservada durante a
-evolução do projeto, com a inclusão de novos
-pacotes conforme as necessidades identificadas.
-
-### Estratégia de evolução arquitetural
-
-O TaskManager adota uma estratégia de arquitetura
-evolutiva, buscando atender aos requisitos atuais
-sem comprometer as futuras possibilidades de expansão.
-
-As decisões de engenharia serão orientadas pelos
-seguintes princípios:
+### Princípios arquiteturais
 
 - Separação de responsabilidades.
 - Alta coesão e baixo acoplamento.
-- Princípios SOLID.
+- Programação orientada a objetos.
+- Encapsulamento.
+- Princípios SOLID quando aplicáveis.
 - Simplicidade arquitetural (KISS).
 - Implementação orientada a necessidades reais (YAGNI).
-- Independência das regras de negócio em relação à interface.
-- Encapsulamento das operações de persistência.
-- Utilização de contratos e abstrações quando apropriado.
-- Testabilidade das regras de negócio.
-- Segurança desde a concepção.
-- Evolução incremental e redução de dívida técnica.
-
-A versão intermediária estabelecerá os fundamentos
-necessários para uma futura integração com Spring Boot,
-JPA, Hibernate e APIs REST.
-
-As tecnologias do módulo avançado não serão introduzidas
-prematuramente. Cada abstração deverá possuir uma
-justificativa técnica e uma responsabilidade concreta.
+- Testabilidade.
+- Evolução incremental.
 
 ### Registros de decisões arquiteturais
 
-As decisões arquiteturais relevantes do TaskManager
-são documentadas por meio de Architecture Decision
-Records (ADRs).
+As decisões arquiteturais relevantes são documentadas por meio de Architecture Decision Records (ADRs).
 
-Esses registros preservam o contexto, as alternativas,
-as justificativas e as consequências das decisões
-tomadas durante a evolução do projeto.
-
-Consulte o [índice de ADRs](docs/adr/README.md)
-para conhecer o histórico das decisões arquiteturais.
-
----
-
-## 🧠 Conceitos aplicados
-
-### Programação orientada a objetos
-
-- Encapsulamento de atributos.
-- Herança entre entidades.
-- Polimorfismo.
-- Sobrescrita de métodos.
-- Utilização de coleções tipadas.
-- Tratamento de exceções personalizadas.
-
-### Engenharia de software
-
-- Separação de responsabilidades.
-- Organização modular.
-- Controle de versão.
-- Commits incrementais.
-- Padronização de arquivos de texto.
-- Documentação técnica.
-- Prevenção de versionamento acidental de credenciais.
-
----
+Consulte o [índice de ADRs](docs/adr/README.md) para conhecer o histórico das decisões arquiteturais.
 
 ## 🚀 Como executar
 
 ### Pré-requisitos
 
-- Java JDK 23 ou superior.
-- Apache Maven.
+- Java JDK 25.
+- Apache Maven 3.10.2 ou superior.
 - Git.
-
-O ambiente recomendado para o desenvolvimento
-da versão intermediária utiliza Java 25 LTS.
 
 ### Clonar o repositório
 
@@ -251,23 +212,21 @@ cd TaskManager
 
 ### Acessar a versão intermediária
 
-Quando a branch de desenvolvimento estiver
-disponível no repositório remoto:
-
 ```bash
-git switch feature/java-intermediate
-```
-
-### Compilar o projeto
-
-```bash
-mvn clean compile
+git fetch origin
+git switch --track origin/feature/java-intermediate
 ```
 
 ### Executar a aplicação
 
 ```bash
-java -cp target/classes app.Main
+mvn javafx:run
+```
+
+### Executar os testes
+
+```bash
+mvn clean test
 ```
 
 ### Gerar o artefato
@@ -278,139 +237,107 @@ mvn clean package
 
 O arquivo JAR será gerado no diretório `target/`.
 
-### Verificar o build
+### Executar a verificação completa
 
 ```bash
 mvn clean verify
 ```
 
-Esse comando executa o ciclo de build até a fase
-de verificação, incluindo compilação, execução
-dos testes disponíveis e empacotamento.
+Esse comando executa a compilação, os testes automatizados e o empacotamento do projeto.
 
-Nesta etapa, o projeto ainda não possui testes
-automatizados implementados.
+## 🧪 Testes automatizados
 
+O projeto utiliza JUnit 5 para validar o comportamento das entidades, gerenciamento de tarefas, persistência e integração com a interface gráfica.
 
-### Executar pela IDE
+### Resultado da validação
 
-1. Abra o projeto Maven na IDE de sua preferência.
-2. Configure uma plataforma Java compatível.
-3. Localize a classe `app.Main`.
-4. Execute a aplicação.
+**75 testes executados, sem falhas, erros ou testes ignorados.**
 
----
+| Classe de teste | Testes |
+|---|---:|
+| TarefaControllerFXMLTest | 20 |
+| GerenciadorTarefasTest | 10 |
+| TaskManagerTest | 8 |
+| DatabaseConnectionTest | 1 |
+| DatabaseInitializerTest | 1 |
+| TarefaPrioritariaTest | 9 |
+| TarefaTest | 9 |
+| SqliteTarefaRepositoryTest | 17 |
+| **Total** | **75** |
 
-## 🧪 Estratégia de testes
+### Cenários funcionais
 
-A implementação de testes automatizados faz parte
-da evolução intermediária do projeto.
+A aplicação também foi submetida a uma validação manual com os seguintes cenários:
 
-A estratégia planejada contempla:
+- Cadastro de tarefa comum.
+- Cadastro de tarefa prioritária.
+- Edição de título e descrição.
+- Conclusão de tarefa.
+- Exclusão de tarefa.
+- Tentativa de cadastro sem título.
+- Reinicialização da aplicação para verificar a persistência.
 
-- Testes unitários das entidades.
-- Testes das regras de gerenciamento.
-- Testes de validação de entradas.
-- Testes de exceções.
-- Testes da camada DAO.
-- Testes de integração com SQLite em memória.
-- Testes de regressão.
+Resultado: 7 de 7 cenários validados.
 
-O projeto utilizará JUnit como ferramenta de
-automatização dos testes.
+### Testes de falha e integridade
 
-Até a implementação dessa etapa, o projeto não
-possui métricas oficiais de cobertura de testes.
+Também foram implementados testes para verificar o comportamento da aplicação diante de falhas de persistência, incluindo:
 
----
+- Falha ao concluir uma tarefa.
+- Falha ao atualizar uma tarefa.
+- Falha ao excluir uma tarefa.
+- Falha ao cadastrar uma tarefa.
+- Falha ao carregar tarefas durante a inicialização.
+
+O objetivo é garantir que erros de persistência não provoquem alterações indevidas na interface ou nos dados existentes.
+
+A cobertura percentual de código ainda não está configurada como métrica oficial do projeto.
 
 ## 🔐 Segurança
 
-O projeto adota práticas preventivas de
-segurança no controle de versão:
+O projeto adota práticas preventivas de segurança no controle de versão:
 
-- Regras de exclusão de arquivos sensíveis do versionamento.
-- Prevenção do versionamento de arquivos de ambiente.
-- Prevenção do versionamento de chaves privadas.
-- Exclusão de logs e artefatos temporários do versionamento.
+- Exclusão de arquivos sensíveis do versionamento.
+- Prevenção do versionamento de credenciais.
+- Consultas parametrizadas na persistência.
 - Revisão das alterações antes dos commits.
+- Tratamento de exceções de persistência.
 
-As regras do `.gitignore` representam uma medida
-preventiva e não substituem auditorias de segurança
-ou ferramentas de detecção de segredos.
-
-
-### Evoluções planejadas
-
-- Auditoria de segredos com Gitleaks.
-- Análise de vulnerabilidades em dependências.
-- Validação consistente das entradas.
-- Consultas parametrizadas com PreparedStatement.
-- Tratamento adequado de exceções de persistência.
-
----
+Auditorias automatizadas de segurança e análise de vulnerabilidades permanecem como evoluções planejadas.
 
 ## 📊 Observabilidade e desempenho
 
-A versão intermediária prevê a introdução
-progressiva de mecanismos de observabilidade.
+A implementação de logging estruturado e métricas de desempenho ainda não faz parte da versão intermediária entregue.
 
-### Indicadores planejados
-
-- Tempo de inicialização da aplicação.
-- Tempo de execução das operações.
-- Latência das consultas ao banco de dados.
-- Tempo de carregamento das tarefas.
-- Registro de falhas e exceções.
-- Avaliação do consumo de recursos.
-
-As métricas serão documentadas após a
-implementação e a execução de medições reais.
-
----
+Esses recursos serão introduzidos progressivamente nas próximas etapas, mediante necessidades técnicas identificadas.
 
 ## 🔄 Integração contínua e qualidade
 
-A estratégia de qualidade prevê:
+A versão intermediária possui compilação e execução de testes automatizados por meio do Maven.
 
-- Build automatizado.
-- Execução automatizada dos testes.
-- Análise estática de código.
-- Verificação de dependências.
-- Detecção de segredos.
-- Validação das alterações antes da integração.
-
-A automação será implementada progressivamente
-por meio do GitHub Actions.
-
----
+A integração contínua com GitHub Actions, análise estática e auditoria automatizada de dependências permanecem no roadmap.
 
 ## 📌 Versionamento
 
-O projeto utiliza Git como sistema de controle
-de versão e adota a convenção Conventional Commits.
+O projeto utiliza Git como sistema de controle de versão e adota Conventional Commits.
 
-Exemplos de classificação:
+Exemplos:
 
 | Prefixo | Finalidade |
-|---------|------------|
-| feat | Nova funcionalidade |
-| fix | Correção de defeito |
-| refactor | Reorganização interna |
-| docs | Documentação |
-| test | Testes |
-| chore | Manutenção |
-| build | Build e dependências |
-| ci | Integração contínua |
-| perf | Desempenho |
+|---|---|
+| `feat` | Nova funcionalidade |
+| `fix` | Correção de defeito |
+| `refactor` | Reorganização interna |
+| `docs` | Documentação |
+| `test` | Testes |
+| `chore` | Manutenção |
+| `build` | Build e dependências |
+| `ci` | Integração contínua |
+| `perf` | Desempenho |
 
 A versão inicial é preservada na branch `main`.
 
-A evolução intermediária é desenvolvida na branch:
-
-`feature/java-intermediate`
-
----
+A evolução intermediária é desenvolvida na branch `feature/java-intermediate`.
 
 ## 🗺️ Roadmap
 
@@ -418,151 +345,127 @@ A evolução intermediária é desenvolvida na branch:
 
 - [x] Auditoria do projeto original.
 - [x] Preservação da versão inicial.
-- [x] Criação da branch de desenvolvimento.
-- [x] Configuração do JDK 25 LTS.
+- [x] Criação da branch intermediária.
+- [x] Configuração do JDK 25.
 - [x] Configuração do Maven.
-- [x] Configuração do ambiente de desenvolvimento.
 - [x] Modernização do `.gitignore`.
 - [x] Criação do `.gitattributes`.
-- [x] Modernização da documentação.
-- [ ] Atualização do `pom.xml`.
-- [ ] Auditoria de segurança.
-- [ ] Validação final da preparação.
+- [x] Registro de decisões arquiteturais.
 
 ### Fase 1 — Evolução do domínio
 
-- [ ] Revisar as entidades existentes.
-- [ ] Aprimorar as validações.
-- [ ] Introduzir identificadores de tarefas.
-- [ ] Modelar prioridades.
-- [ ] Implementar edição de tarefas.
-- [ ] Aplicar Generics e wildcards.
+- [x] Revisão das entidades.
+- [x] Identificadores de tarefas.
+- [x] Modelagem de prioridades.
+- [x] Edição de tarefas.
+- [x] Validações.
+- [x] Gerenciamento das tarefas.
 
 ### Fase 2 — Persistência
 
-- [ ] Configurar SQLite.
-- [ ] Modelar o banco de dados.
-- [ ] Implementar conexão JDBC.
-- [ ] Implementar interfaces DAO.
-- [ ] Utilizar PreparedStatement e ResultSet.
-- [ ] Implementar transações quando necessárias.
+- [x] Configuração do SQLite.
+- [x] Conexão JDBC.
+- [x] Inicialização do banco de dados.
+- [x] Implementação do repositório.
+- [x] Operações de persistência.
 
 ### Fase 3 — Interface gráfica
 
-- [ ] Configurar JavaFX.
-- [ ] Desenvolver interfaces FXML.
-- [ ] Integrar Scene Builder.
-- [ ] Implementar estilização CSS.
-- [ ] Desenvolver listagem de tarefas.
-- [ ] Implementar formulários de cadastro e edição.
-- [ ] Implementar conclusão de tarefas.
-- [ ] Implementar remoção com confirmação.
+- [x] Configuração do JavaFX.
+- [x] Desenvolvimento de interfaces FXML.
+- [x] Estilização CSS.
+- [x] Listagem de tarefas.
+- [x] Formulários de cadastro e edição.
+- [x] Conclusão de tarefas.
+- [x] Exclusão com confirmação.
 
-### Fase 4 — Qualidade e observabilidade
+### Fase 4 — Qualidade e testes
 
-- [ ] Consolidar testes unitários.
-- [ ] Consolidar testes de integração.
-- [ ] Implementar logging.
-- [ ] Implementar métricas de desempenho.
-- [ ] Configurar análise estática.
-- [ ] Configurar GitHub Actions.
-- [ ] Executar testes de regressão.
+- [x] Testes das entidades.
+- [x] Testes do gerenciamento.
+- [x] Testes do repositório.
+- [x] Testes de integração com a interface.
+- [x] Testes de falhas de persistência.
+- [x] Verificação completa do build.
 
 ### Fase 5 — Entrega intermediária
 
-- [ ] Revisar os requisitos acadêmicos.
-- [ ] Validar funcionalidades.
-- [ ] Atualizar a documentação.
-- [ ] Registrar evidências de testes.
-- [ ] Preparar a apresentação do projeto.
-- [ ] Publicar a versão intermediária.
+- [x] Validação funcional.
+- [x] Execução de 75 testes automatizados.
+- [x] Geração do artefato JAR.
+- [x] Revisão da documentação.
+- [x] Preparação da publicação da versão intermediária.
+- [ ] Publicação da branch intermediária.
 
-### Fase 6 — Preparação para o módulo avançado
+### Fase 6 — Evolução contínua
 
-- [ ] Revisar a arquitetura da versão intermediária.
-- [ ] Avaliar o reaproveitamento das regras de negócio.
-- [ ] Revisar os contratos de persistência.
-- [ ] Revisar a suíte de testes existente.
-- [ ] Identificar oportunidades de redução de dívida técnica.
-- [ ] Definir a estratégia de migração tecnológica.
+- [ ] Ampliar a cobertura de testes.
+- [ ] Aprimorar a separação de responsabilidades.
+- [ ] Revisar a integração entre interface, serviços e repositórios.
+- [ ] Reduzir acoplamentos identificados.
+- [ ] Introduzir logging estruturado.
+- [ ] Implementar métricas de desempenho.
+- [ ] Configurar GitHub Actions.
+- [ ] Implementar auditoria automatizada de segurança.
+- [ ] Aprimorar a documentação arquitetural.
 
 ### Fase 7 — ORM e persistência avançada
 
 - [ ] Configurar JPA e Hibernate.
 - [ ] Implementar mapeamento de entidades.
-- [ ] Implementar relacionamentos OneToMany.
-- [ ] Implementar relacionamentos ManyToOne.
-- [ ] Implementar relacionamentos ManyToMany.
 - [ ] Desenvolver consultas com JPQL.
 - [ ] Desenvolver consultas com Criteria API.
 - [ ] Revisar transações e integridade dos dados.
-- [ ] Definir a estratégia de migração do banco de dados.
 
 ### Fase 8 — Backend e APIs REST
 
 - [ ] Configurar Spring Boot.
-- [ ] Aplicar fundamentos de Web Services.
 - [ ] Implementar controllers REST.
 - [ ] Disponibilizar operações CRUD.
-- [ ] Implementar DTOs e mapeamento de dados.
+- [ ] Implementar DTOs.
 - [ ] Implementar validação de requisições.
 - [ ] Centralizar o tratamento de exceções.
-- [ ] Padronizar códigos de status HTTP.
 - [ ] Aplicar boas práticas RESTful.
-- [ ] Avaliar paginação, ordenação e filtros.
 
 ### Fase 9 — Segurança e documentação de API
 
 - [ ] Configurar Spring Security.
-- [ ] Implementar autenticação.
-- [ ] Implementar autorização.
-- [ ] Implementar autenticação baseada em JWT.
-- [ ] Proteger endpoints.
+- [ ] Implementar autenticação e autorização.
+- [ ] Implementar JWT.
 - [ ] Documentar a API com Swagger/OpenAPI.
 - [ ] Implementar testes de segurança.
 
 ### Fase 10 — Qualidade e entrega avançada
 
-- [ ] Implementar testes de integração REST.
-- [ ] Revisar a cobertura de testes.
-- [ ] Aprimorar a integração contínua.
-- [ ] Avaliar desempenho do backend.
-- [ ] Aprimorar logging e observabilidade.
+- [ ] Ampliar testes de integração REST.
+- [ ] Revisar cobertura de testes.
+- [ ] Aprimorar integração contínua.
+- [ ] Avaliar desempenho.
+- [ ] Aprimorar observabilidade.
 - [ ] Executar auditoria de segurança.
-- [ ] Revisar documentação técnica.
-- [ ] Validar os requisitos do módulo avançado.
-- [ ] Preparar a apresentação do projeto.
-- [ ] Publicar a versão avançada.
+- [ ] Validar requisitos do módulo avançado.
 
----
+## ⚠️ Limitações e melhorias futuras
 
-## ⚠️ Limitações atuais
+A versão intermediária entrega uma aplicação desktop funcional com persistência local.
 
-- Os dados são armazenados em memória.
-- As tarefas não são preservadas após o encerramento.
-- A interação ocorre exclusivamente via terminal.
-- A edição completa de tarefas ainda não foi implementada.
-- Não existem testes automatizados nesta etapa.
-- A integração contínua ainda não está configurada.
-- Não existem métricas de desempenho consolidadas.
+Ainda não fazem parte do escopo entregue:
 
-Essas limitações fazem parte do escopo de evolução
-da versão intermediária.
+- API REST.
+- Autenticação e autorização.
+- Persistência com JPA/Hibernate.
+- Logging estruturado.
+- Métricas de desempenho.
+- Pipeline de integração contínua.
+- Relatório automatizado de cobertura de código.
 
----
+Esses pontos constituem oportunidades de evolução para as próximas etapas do projeto.
 
 ## 🎓 Contexto acadêmico
 
-Projeto desenvolvido como parte da formação
-FullStack Java, com evolução incremental dos
-fundamentos da linguagem para conceitos
-intermediários de desenvolvimento de software.
+Projeto desenvolvido como parte da formação FullStack Java, com evolução incremental dos fundamentos da linguagem para conceitos intermediários de desenvolvimento de software.
 
-Além dos requisitos acadêmicos, o projeto busca
-incorporar práticas utilizadas em ambientes
-profissionais de desenvolvimento.
-
----
+Além dos requisitos acadêmicos, o projeto busca incorporar práticas utilizadas em ambientes profissionais de desenvolvimento.
 
 ## 👨‍💻 Autor
 
@@ -572,5 +475,4 @@ GitHub: [YagoLisboa](https://github.com/YagoLisboa)
 
 ---
 
-*Desenvolvido com ☕, dedicação e compromisso
-com a evolução contínua da engenharia de software.*
+*Desenvolvido com ☕, dedicação e compromisso com a evolução contínua da engenharia de software.*
