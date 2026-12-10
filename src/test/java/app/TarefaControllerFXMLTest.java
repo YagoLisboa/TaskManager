@@ -695,6 +695,103 @@ class TarefaControllerFXMLTest {
     }
 
     @Test
+    void devePreservarInterfaceQuandoFalhaAoCadastrarNoBanco()
+            throws Exception {
+
+        // Simula uma falha real durante a inserção no SQLite.
+        try (java.sql.Statement statement = connection.createStatement()) {
+
+            statement.execute("""
+                CREATE TRIGGER impedir_cadastro
+                BEFORE INSERT ON tarefas
+                FOR EACH ROW
+                BEGIN
+                    SELECT RAISE(
+                        ABORT,
+                        'Falha simulada ao cadastrar tarefa'
+                    );
+                END;
+                """);
+        }
+
+        executarNaThreadJavaFx(() -> {
+
+            FXMLLoader loader = carregarInterface();
+
+            Button novaTarefa = componente(
+                    loader,
+                    "btnNovaTarefa",
+                    Button.class
+            );
+
+            TableView<?> tabela = componente(
+                    loader,
+                    "tabelaTarefas",
+                    TableView.class
+            );
+
+            Label contador = componente(
+                    loader,
+                    "lblTotalTarefas",
+                    Label.class
+            );
+
+            assertTrue(tabela.getItems().isEmpty());
+
+            assertEquals("0 tarefas", contador.getText());
+
+            AtomicReference<Throwable> erroInteracao =
+                    new AtomicReference<>();
+
+            Platform.runLater(() -> {
+
+                try {
+
+                    preencherDialogoTarefa(
+                            "Nova tarefa",
+                            "Descrição da tarefa que não será cadastrada."
+                    );
+
+                    // Fecha o alerta de erro após a falha no SQLite.
+                    Platform.runLater(() -> fecharDialogoAberto());
+
+                } catch (Throwable erro) {
+
+                    erroInteracao.set(erro);
+                    fecharDialogoAberto();
+                }
+            });
+
+            novaTarefa.fire();
+
+            if (erroInteracao.get() != null) {
+                throw new AssertionError(
+                        "Falha ao interagir com o formulário de cadastro.",
+                        erroInteracao.get()
+                );
+            }
+
+            // Verifica que a interface permaneceu inalterada.
+            assertTrue(
+                    tabela.getItems().isEmpty(),
+                    "A tarefa não deve aparecer na tabela."
+            );
+
+            assertEquals(
+                    "0 tarefas",
+                    contador.getText(),
+                    "O contador não deve ser alterado."
+            );
+
+            // Verifica que nenhum registro foi inserido no SQLite.
+            assertTrue(
+                    repository.listarTodos().isEmpty(),
+                    "O banco não deve conter a tarefa rejeitada."
+            );
+        });
+    }
+
+    @Test
     void deveCadastrarTarefaPrioritariaPelaInterfaceEPersistirPrioridade()
             throws Exception {
 
